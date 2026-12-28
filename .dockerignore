@@ -15,7 +15,6 @@ mobile/*/node_modules
 mobile/packages/*/node_modules
 mobile/mobile_app/.expo
 mobile/mobile_app/dist
-mobile/mobile_app/.claude
 
 # Python artifacts
 **/__pycache__
@@ -31,7 +30,6 @@ docs/archived
 plans
 .scratch
 .superpowers
-.claude
 
 # Secrets, env files and local-only files
 .env

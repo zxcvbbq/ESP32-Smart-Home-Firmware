@@ -16,7 +16,6 @@ dist/
 build/
 .expo/
 *.log
-.claude/
 
 # Monorepo firmware and broker files
 src/

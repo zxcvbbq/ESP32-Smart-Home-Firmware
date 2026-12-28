@@ -30,13 +30,13 @@ void mqttCallback(char *topic, byte *payload, unsigned int length)
     {
       mqttClient.publish(TOPIC_STATE_LIGHT, "ESP32 SEND ON", true);
       Serial.println("=> Published: ESP32 SEND ON");
-      // TODO: Call light_on() from Member 3 here
+      // TODO: Call light_on() from Hà Tiến Đạt here
     }
     else if (message == "OFF")
     {
       mqttClient.publish(TOPIC_STATE_LIGHT, "ESP32 SEND OFF", true);
       Serial.println("=> Published: ESP32 SEND OFF");
-      // TODO: Call light_off() from Member 3 here
+      // TODO: Call light_off() from Hà Tiến Đạt here
     }
     else
     {
@@ -51,13 +51,13 @@ void mqttCallback(char *topic, byte *payload, unsigned int length)
     {
       mqttClient.publish(TOPIC_STATE_DOOR, "ESP32 SEND OPEN", true);
       Serial.println("=> Published: ESP32 SEND OPEN");
-      // TODO: Call door_open() from Member 3 here
+      // TODO: Call door_open() from Hà Tiến Đạt here
     }
     else if (message == "CLOSE")
     {
       mqttClient.publish(TOPIC_STATE_DOOR, "ESP32 SEND CLOSED", true);
       Serial.println("=> Published: ESP32 SEND CLOSED");
-      // TODO: Call door_close() from Member 3 here
+      // TODO: Call door_close() from Hà Tiến Đạt here
     }
     else
     {

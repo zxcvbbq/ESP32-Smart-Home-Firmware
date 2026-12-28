@@ -1,17 +1,15 @@
 # ESP32 Smart Home — Final Report
 
 > HUST SIPT — Final Project Report & Defense · December 2026
-> Repo: <https://github.com/itstheblank/esp32_smart_home>
+> Repo: <https://github.com/zxcvbbq/ESP32-Smart-Home-Firmware>
 
 **Team**
 
-| Member | ID | Module |
-|---|---|---|
-| Trần Sỹ Nguyên | 20235985 | M1 Wi-Fi/MQTT core |
-| Lăng Hồng Nguyệt Anh | 20235885 | M2 PIR/RFID/automation |
-| Lương Ngọc Vũ Long | 20235967 | M3 power/wiring/model |
-| Hà Đức Dương | 20235923 | M4 mobile app |
-| Nguyễn Vũ Anh Khoa | 20235957 | M5 broker/integration/QA |
+| Member | Module |
+|---|---|
+| Hà Tiến Đạt | Phần 1: Hardware & ESP32 Firmware |
+| Nguyễn Danh Quân | Phần 2: EMQX Broker, Backend & Rules Engine |
+| Phạm Văn An | Phần 3: Mobile App, Security & Testing |
 
 **Abstract.** We delivered a three-tier ESP32 smart-home system — firmware on an ESP32 DevKit, a Python `http.server`-based backend with an EMQX broker, and a React Native (Expo) mobile client — built to a written contract (MQTT v2.0.0, rule schema, pin map) and hardened end to end. Verification is evidence-first: **1,210 automated tests** pass across server, mobile, firmware (native), and scripts, CI enforces five security gates, and the physical model house is bench-verified. End-to-end device bring-up on the full stack remains honestly marked *PENDING HARDWARE*.
 
@@ -72,11 +70,9 @@ CI gates all five security checks on every push. The `scripts/measure_latency.py
 
 ## 9. Team Contributions
 
-- **Trần Sỹ Nguyên** — MQTT core, contract discipline, server transport.
-- **Lăng Hồng Nguyệt Anh** — sensors, RFID replay guard, automation rules.
-- **Lương Ngọc Vũ Long** — power design, wiring audit, model house build.
-- **Hà Đức Dương** — mobile app, secure storage, hydrator/watchdog.
-- **Nguyễn Vũ Anh Khoa** — EMQX roles/ACL, integration testing, QA gates.
+- **Hà Tiến Đạt**: hardware, wiring and model house, ESP32 firmware: MQTT core, pin contract, sensors, RFID replay guard.
+- **Nguyễn Danh Quân**: EMQX roles/ACL, backend transport, rules engine, integration, QA gates.
+- **Phạm Văn An**: mobile app, secure storage, hydrator/watchdog, security hardening and test coverage.
 
 ## 10. Lessons Learned and Future Work
 

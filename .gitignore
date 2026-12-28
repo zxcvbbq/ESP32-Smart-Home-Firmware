@@ -59,8 +59,6 @@ secrets.json
 /certs/
 
 # Tool and AI Assistant settings
-.claude/
-mobile/mobile_app/.claude/
 # Agent skills (managed locally, not tracked in git)
 .agents/skills/*
 skills/

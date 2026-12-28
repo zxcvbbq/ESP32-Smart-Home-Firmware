@@ -31,13 +31,11 @@
 \title{\vspace{-1.6cm}\color{DeepBlue}\textbf{ESP32 Smart Home --- Final Report}\\[0.2em]
 \large\color{BodyInk}Final Project Report \& Defense --- HUST}
 \author{
-\VNname{Trần Sỹ Nguyên} 20235985 (M1 Wi-Fi/MQTT core) \and
-\VNname{Lăng Hồng Nguyệt Anh} 20235885 (M2 PIR/RFID/automation) \and
-\VNname{Lương Ngọc Vũ Long} 20235967 (M3 power/wiring/model) \and
-\VNname{Hà Đức Dương} 20235923 (M4 mobile app) \and
-\VNname{Nguyễn Vũ Anh Khoa} 20235957 (M5 broker/integration/QA)
+\VNname{Hà Tiến Đạt} (Hardware \& ESP32 Firmware) \and
+\VNname{Nguyễn Danh Quân} (EMQX Broker, Backend \& Rules Engine) \and
+\VNname{Phạm Văn An} (Mobile App, Security \& Testing)
 }
-\date{\href{https://github.com/itstheblank/esp32_smart_home}{github.com/itstheblank/esp32\_smart\_home} --- December 2026}
+\date{\href{https://github.com/zxcvbbq/ESP32-Smart-Home-Firmware}{github.com/zxcvbbq/ESP32-Smart-Home-Firmware} --- December 2026}
 
 \begin{document}
 \maketitle
@@ -181,11 +179,9 @@ final physical assembly demo recording. Wiring has been bench-verified;
 full-stack E2E is the single remaining gap.
 
 \section{Team Contributions}
-\VNname{Trần Sỹ Nguyên}: MQTT core, contract discipline, server transport.
-\VNname{Lăng Hồng Nguyệt Anh}: sensors, RFID replay guard, automation rules.
-\VNname{Lương Ngọc Vũ Long}: power design, wiring audit, model house build.
-\VNname{Hà Đức Dương}: mobile app, secure storage, hydrator/watchdog.
-\VNname{Nguyễn Vũ Anh Khoa}: EMQX roles/ACL, integration testing, QA gates.
+\VNname{Hà Tiến Đạt}: hardware, wiring and model house, firmware MQTT core and sensors.
+\VNname{Nguyễn Danh Quân}: EMQX roles/ACL, backend transport, rules engine, QA gates.
+\VNname{Phạm Văn An}: mobile app, secure storage, hydrator/watchdog, security and testing.
 
 \section{Lessons Learned and Future Work}
 Lessons: contracts written before code kept firmware, server, and mobile

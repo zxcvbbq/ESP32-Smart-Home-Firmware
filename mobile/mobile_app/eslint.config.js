@@ -13,7 +13,6 @@ module.exports = [
       'ios/**',
       'web-build/**',
       'coverage/**',
-      '.claude/**',
     ],
   },
   ...expoFlat,

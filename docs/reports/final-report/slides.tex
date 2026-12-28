@@ -52,7 +52,7 @@
 
 \newcommand{\GroupName}{Project Team}
 \newcommand{\VNname}[1]{{\fontencoding{T5}\selectfont #1}}
-\newcommand{\RepoLink}{https://github.com/itstheblank/esp32\_smart\_home}
+\newcommand{\RepoLink}{https://github.com/zxcvbbq/ESP32-Smart-Home-Firmware}
 
 \IfFileExists{background.png}{%
   \usebackgroundtemplate{\includegraphics[width=\paperwidth,height=\paperheight]{background.png}}%
@@ -70,7 +70,7 @@
 
 \title{ESP32 SMART HOME}
 \subtitle{Final Project Report}
-\author{\VNname{Trần Sỹ Nguyên} \and \VNname{Lăng Hồng Nguyệt Anh} \and \VNname{Lương Ngọc Vũ Long} \and \VNname{Hà Đức Dương} \and \VNname{Nguyễn Vũ Anh Khoa}}
+\author{\VNname{Hà Tiến Đạt} \and \VNname{Nguyễn Danh Quân} \and \VNname{Phạm Văn An}}
 \date{}
 
 \begin{document}
@@ -87,15 +87,13 @@
   \vspace{0.15cm}
   {\small\renewcommand{\arraystretch}{1.3}
     \begin{tabular}{@{}p{5.1cm}r@{}}
-      \VNname{Trần Sỹ Nguyên} & 20235985 \\
-      \VNname{Lăng Hồng Nguyệt Anh} & 20235885 \\
-      \VNname{Lương Ngọc Vũ Long} & 20235967 \\
-      \VNname{Hà Đức Dương} & 20235923 \\
-      \VNname{Nguyễn Vũ Anh Khoa} & 20235957 \\
+      \VNname{Hà Tiến Đạt} & Hardware \& ESP32 Firmware \\
+      \VNname{Nguyễn Danh Quân} & EMQX Broker, Backend \& Rules Engine \\
+      \VNname{Phạm Văn An} & Mobile App, Security \& Testing \\
     \end{tabular}\par
   }
   \vspace{0.3cm}
-  {\footnotesize \href{https://github.com/itstheblank/esp32_smart_home}{github.com/itstheblank/esp32\_smart\_home}}\par
+  {\footnotesize \href{https://github.com/zxcvbbq/ESP32-Smart-Home-Firmware}{github.com/zxcvbbq/ESP32-Smart-Home-Firmware}}\par
   \vfill
   \endgroup
 \end{frame}
@@ -569,19 +567,17 @@
 \begin{frame}{Team Contributions}
   \footnotesize
   \setlength{\parskip}{0.2em}
-  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.9cm} l >{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{Member} & \textbf{Name} & \textbf{Student ID} & \textbf{Primary ownership} \\
+    \textbf{Member} & \textbf{Name} & \textbf{Primary ownership} \\
     \midrule
-    M1 & \VNname{Trần Sỹ Nguyên} & 20235985 & Wi-Fi/MQTT core, firmware interfaces \& security \\
-    M2 & \VNname{Lăng Hồng Nguyệt Anh} & 20235885 & PIR, RFID authorization, automation rules \\
-    M3 & \VNname{Lương Ngọc Vũ Long} & 20235967 & Power, wiring, actuators, physical model \\
-    M4 & \VNname{Hà Đức Dương} & 20235923 & Mobile app, MQTT control, event UI \\
-    M5 & \VNname{Nguyễn Vũ Anh Khoa} & 20235957 & Broker, integration, QA, report coordination \\
+    P1 & \VNname{Hà Tiến Đạt} & Hardware, wiring, ESP32 firmware (MQTT core, sensors, RFID) \\
+    P2 & \VNname{Nguyễn Danh Quân} & EMQX broker, backend, rules engine, integration, QA \\
+    P3 & \VNname{Phạm Văn An} & Mobile app, MQTT control, event UI, security, testing \\
     \bottomrule
   \end{tabularx}
   \vspace{0.3cm}
-  \href{https://github.com/itstheblank/esp32_smart_home}{\textbf{github.com/itstheblank/esp32\_smart\_home}}\par
+  \href{https://github.com/zxcvbbq/ESP32-Smart-Home-Firmware}{\textbf{github.com/zxcvbbq/ESP32-Smart-Home-Firmware}}\par
 \end{frame}
 
 \begin{frame}[plain]

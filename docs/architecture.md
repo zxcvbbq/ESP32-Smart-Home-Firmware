@@ -1,8 +1,8 @@
 # Kiến trúc firmware — core / devices / automation
 
-Phiên bản: **1.0.0**. Người soạn: member 1. Ngày: 02/11/2026.
+Phiên bản: **1.0.0**. Người soạn: Hà Tiến Đạt. Ngày: 02/11/2026.
 
-Thống nhất tổ chức `src/` để member 1, 2, 3 làm song song không đụng file nhau. Topic/payload vẫn theo [contract v1.0.0](contracts/mqtt-contract.md).
+Thống nhất tổ chức `src/` để Hà Tiến Đạt (firmware), Nguyễn Danh Quân (broker/backend), Phạm Văn An (mobile) làm song song không đụng file nhau. Topic/payload vẫn theo [contract v1.0.0](contracts/mqtt-contract.md).
 
 ## 1. Nguyên tắc
 
@@ -25,9 +25,9 @@ Ba quy tắc:
 src/
 ├── main.cpp                 // nối dây
 ├── config.h/.cpp            // giữ nguyên: topic, client id, mạng (contract)
-├── core/                    // member 1: network, log, mqtt_service
-├── devices/                 // light (M3), door (M3), motion (M2), rfid (M2)
-└── automation/              // motion_door (M2, thống nhất với M4)
+├── core/                    // Hà Tiến Đạt: network, log, mqtt_service
+├── devices/                 // light, door, motion, rfid
+└── automation/              // motion_door
 ```
 
 Tuỳ chọn: logic đáng test (phát hiện cạnh PIR, validate payload) tách thành `*_logic.h` thuần, không include `Arduino.h` (xem [development.md](development.md)).
@@ -42,13 +42,11 @@ Tuỳ chọn: logic đáng test (phát hiện cạnh PIR, validate payload) tác
 
 | Thành viên | Sở hữu | Không được sửa |
 |---|---|---|
-| Member 1 | `main.cpp`, `config.*`, `core/*` | `devices/*`, `automation/*` |
-| Member 2 | `motion.*`, `rfid.*`, `automation/motion_door.*` | `core/*`, `light.*`, `door.*` |
-| Member 3 | `light.*`, `door.*` | `core/*`, `motion.*` |
-| Member 4 | App Android (repo khác) | — |
-| Member 5 | contract + script kiểm thử | `src/` |
+| Hà Tiến Đạt | `main.cpp`, `config.*`, `core/*`, `devices/*`, `automation/*` | broker EMQX, server, mobile |
+| Nguyễn Danh Quân | contract + script kiểm thử, broker EMQX, server | `src/` |
+| Phạm Văn An | App mobile (bảo mật, kiểm thử) | `src/` |
 
-Đổi gì qua ranh giới (vd thêm hàm vào `IMqtt`): thống nhất trên nhóm, member 1 thực hiện.
+Đổi gì qua ranh giới (vd thêm hàm vào `IMqtt`): thống nhất trên nhóm, Hà Tiến Đạt thực hiện.
 
 ## 5. Việc cần sửa khi tách `main.cpp` hiện tại
 
@@ -59,7 +57,7 @@ Tuỳ chọn: logic đáng test (phát hiện cạnh PIR, validate payload) tác
 
 ## 6. Tách dần — mỗi bước build chạy được
 
-network → mqtt_service → door + motion → automation/motion_door → light (M3) → bật native test.
+network → mqtt_service → door + motion → automation/motion_door → light → bật native test.
 
 ## Tham khảo
 

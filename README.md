@@ -147,8 +147,6 @@ Sơ đồ chân đầy đủ: [pin-contract.md](docs/contracts/pin-contract.md).
 
 | Thành viên | Phụ trách |
 |---|---|
-| M1 — Trần Sỹ Nguyên | Wi-Fi/MQTT core, giao diện firmware |
-| M2 — Lăng Hồng Nguyệt Anh | PIR, RFID, automation |
-| M3 — Lương Ngọc Vũ Long | Nguồn, đi dây, actuator, mô hình |
-| M4 — Hà Đức Dương | App mobile, điều khiển & UI/UX sự kiện |
-| M5 — Nguyễn Vũ Anh Khoa | Broker, tích hợp, bảo mật, QA, báo cáo |
+| Hà Tiến Đạt | Phần 1: Phần cứng & Firmware ESP32 |
+| Nguyễn Danh Quân | Phần 2: Broker EMQX, Backend & Rules Engine |
+| Phạm Văn An | Phần 3: Ứng dụng Mobile, Bảo mật & Kiểm thử |

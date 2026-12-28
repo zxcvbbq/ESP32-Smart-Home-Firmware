@@ -1,6 +1,6 @@
 # Phase 3 — Task 1: Physical Wiring & Electrical Audit Checklist
 
-> **Status: APPROVED — bench-verified 2026-12-05 (auditor: `longlnv`).** Sections 1–5
+> **Status: APPROVED — bench-verified 2026-12-05 (auditor: `Hà Tiến Đạt`).** Sections 1–5
 > were executed on the physical bench and are checked off below; the model is
 > **APPROVED to proceed to Phase 3 Task 2 (E2E verification)**, with Section 6 photos
 > **deferred by the user — to be captured before Phase 3 Task 4**. Every checked item
@@ -266,7 +266,7 @@ Capture and file photos for the final report (Phase 3 Task 4). Store them in
 | Field | Value |
 |---|---|
 | Audit date | 2026-12-05 |
-| Auditor | longlnv |
+| Auditor | Hà Tiến Đạt |
 | All Section 1–5 items checked | [x] — bench-verified; numeric multimeter values not recorded (marked per row), row 5.2 companion `TxControl`/`RxGain` line not transcribed |
 | Photos filed (Section 6) | [ ] — **Deferred by user — to be captured before Phase 3 Task 4** |
 | Result: APPROVED to proceed to Phase 3 Task 2 (E2E verification) | [x] — **APPROVED, with Section 6 photos deferred until before Task 4** |

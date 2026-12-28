@@ -1,6 +1,6 @@
 # Quy trình phát triển & debug — làm việc được khi không có board
 
-Phiên bản: **1.0.0**. Người soạn: member 1. Ngày: 02/11/2026.
+Phiên bản: **1.0.0**. Người soạn: Hà Tiến Đạt. Ngày: 02/11/2026.
 
 Nguyên tắc: **đừng debug trên board**. Lỗi phải tái lập được trên máy tính; board chỉ dùng để xác nhận lần cuối. Đi kèm [architecture.md](architecture.md).
 
@@ -27,7 +27,7 @@ Nguyên tắc: **đừng debug trên board**. Lỗi phải tái lập được t
 - Subscribe `smarthome/cmd/+`, validate payload; lệnh sai chỉ log, đúng thì publish state retain (`CLOSE` ⇒ `CLOSED`).
 - Mô phỏng online/offline và LWT `OFFLINE`; client id riêng, không trùng `ESP32_SmartHome_Core`.
 - **Chế độ replay**: phát lại trình tự tin đã ghi từ phiên thật (MQTTX export) — tái lập lỗi của board ngay trên laptop.
-- Ai dùng: member 4 phát triển app không cần board; member 2/3 chạy logic mới trước lượt board; ai làm sai contract bị từ chối ngay (vd `"ESP32 SEND ON"`).
+- Ai dùng: Phạm Văn An phát triển app không cần board; Hà Tiến Đạt chạy logic mới trước lượt board; ai làm sai contract bị từ chối ngay (vd `"ESP32 SEND ON"`).
 
 Bắt trình tự tin thật: MQTTX lưu hội thoại, hoặc dashboard EMQX.
 
