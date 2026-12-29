@@ -78,24 +78,11 @@ def _is_blocked_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> boo
 
 
 def _allow_private_webhook_targets() -> bool:
-    """Lab escape hatch (Phase 5D Task D1): ALLOW_PRIVATE_WEBHOOK_TARGETS=1 is
-    honoured only under SERVER_SECURITY_PROFILE=legacy; the hardened profile
-    refuses the combination at startup (main.validate_startup_security)."""
     return bool(getattr(Config, "ALLOW_PRIVATE_WEBHOOK_TARGETS", False)) and \
         getattr(Config, "SECURITY_PROFILE", "hardened") == "legacy"
 
 
 def _validate_webhook_url(url: str) -> Tuple[str, List[str]]:
-    """Validate a webhook target and return (url, pinned_ips).
-
-    The URL scheme/host are checked, every DNS answer (or the literal IP)
-    is checked against the SSRF blocklist (unless the legacy
-    ALLOW_PRIVATE_WEBHOOK_TARGETS escape hatch is active), and a DNS
-    failure is rejected (fail closed). Callers must connect only to the
-    returned pinned IPs — see _post_webhook_pinned — so the DNS answer used
-    for validation is the same one used for the socket (DNS-rebinding
-    TOCTOU fix).
-    """
     parsed = urllib.parse.urlparse(url)
     scheme = parsed.scheme.lower()
     if scheme not in ("http", "https") or not parsed.hostname:
@@ -161,9 +148,6 @@ _WEBHOOK_MAX_RESPONSE_BYTES = 65536
 
 
 class _PinnedHTTPConnection(http.client.HTTPConnection):
-    """HTTPConnection that dials a pre-validated IP instead of re-resolving
-    the hostname (Phase 5D Task D2 TOCTOU fix). The inherited request logic
-    keeps 'Host: <original host>[:port]' from self.host."""
 
     def __init__(self, pinned_ip: str, host: str, port: Optional[int] = None,
                  timeout: Optional[float] = None):
@@ -179,8 +163,6 @@ class _PinnedHTTPConnection(http.client.HTTPConnection):
 
 
 class _PinnedHTTPSConnection(http.client.HTTPSConnection):
-    """HTTPSConnection that dials the pre-validated IP while keeping TLS SNI
-    and certificate verification bound to the original hostname."""
 
     def __init__(self, pinned_ip: str, host: str, port: Optional[int] = None,
                  timeout: Optional[float] = None,
@@ -199,16 +181,6 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
 
 def _post_webhook_pinned(url: str, body: bytes, pinned_ips: List[str],
                          ssl_context: Optional[ssl.SSLContext] = None) -> int:
-    """POST JSON to `url`, connecting only to the validated `pinned_ips`.
-
-    Redirects are never followed (http.client returns the 3xx response
-    verbatim), so no hop can dodge the blocklist or downgrade the scheme.
-    The response body is read with a bounded size (never buffered whole).
-    For https, a verifying TLS context (CERT_REQUIRED + check_hostname)
-    is mandatory: one is created when `ssl_context` is omitted, and a
-    context that does not verify certificates is rejected. Returns the
-    HTTP status; raises after every pinned IP failed to serve.
-    """
     parsed = urllib.parse.urlparse(url)
     scheme = parsed.scheme.lower()
     # Same normalization the validator applies, so SNI and the Host header
@@ -254,19 +226,6 @@ def _post_webhook_pinned(url: str, body: bytes, pinned_ips: List[str],
 
 
 class RuleEngine:
-    """Evaluates incoming log entries against user-defined rules and executes actions.
-
-    A rule consists of:
-      - match:       coarse pre-filter (device, id) - empty values mean "any"
-      - conditions:  list of {field, operator, value} combined via AND/OR logic
-      - actions:     list of actions executed when the rule fires:
-                       * command -> publish MQTT command via MqttService
-                       * notify  -> inject a SYSTEM event into the log stream
-                       * webhook -> async HTTP POST with rule context
-      - cooldownSec: minimum seconds between two triggers of the same rule
-
-    Rules are persisted as JSON in `rules_file` and survive restarts.
-    """
 
     def __init__(self, mqtt_service, log_store, rules_file: str, max_events: int = 100):
         self.mqtt_service = mqtt_service

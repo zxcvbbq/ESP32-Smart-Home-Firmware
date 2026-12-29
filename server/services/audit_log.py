@@ -1,18 +1,3 @@
-"""Durable SQLite audit trail for HTTP API activity (Phase 5C - Task C5).
-
-`AuditLog` records one row per security-relevant HTTP event (auth failures,
-rate-limit hits, write operations, SSE stream starts) so operators get a
-tamper-evident, restart-surviving trail of who did what.
-
-Storage reuses the WAL/pruning patterns of `services/event_db.py`: a
-WAL-mode SQLite connection guarded by a threading.Lock (all operations
-serialized), sharing the events database file by default, with retention
-bounded by `AUDIT_MAX_ROWS` — oldest rows are pruned on every insert using
-the same indexed OFFSET-seek trick so pruning stays O(log n).
-
-The `detail` column carries structured, human-readable context. Callers
-must never place raw secrets (Bearer tokens, passwords) into it.
-"""
 
 import os
 import sqlite3
@@ -79,12 +64,6 @@ class AuditLog:
         auth_used: bool,
         detail: str = "",
     ) -> None:
-        """Persists one audit event; prunes rows beyond `max_rows`.
-
-        Never raises to the caller's request thread beyond a truly broken
-        database: the controller wraps record() so auditing can never take
-        down request handling.
-        """
         with self._lock:
             self._conn.execute(
                 "INSERT INTO audit_events (ts, ip, method, path, status, auth_used, detail)"
@@ -102,12 +81,6 @@ class AuditLog:
             self._prune_locked()
 
     def _prune_locked(self) -> None:
-        """Deletes rows outside the newest `max_rows` (by id DESC). Zero drift.
-
-        Caller must hold self._lock. Uses an indexed OFFSET seek instead of
-        COUNT(*) so pruning stays O(log n) per insert (same pattern as
-        EventDatabase._prune_locked).
-        """
         row = self._conn.execute(
             "SELECT id FROM audit_events ORDER BY id DESC LIMIT 1 OFFSET ?",
             (self.max_rows,),
@@ -124,14 +97,6 @@ class AuditLog:
         limit: Optional[int] = None,
         offset: int = 0,
     ) -> List[Dict[str, Any]]:
-        """Returns stored audit events newest first, paginated.
-
-        - `limit` None (or <= 0) means no upper bound; `offset` skips the
-          newest rows.
-        - Bounds are clamped defensively: sqlite3 raises OverflowError when
-          binding integers outside [-2**63, 2**63 - 1], so oversized limits
-          degrade to "no limit" and unusable offsets to safe defaults.
-        """
         if limit is not None:
             try:
                 limit = int(limit)

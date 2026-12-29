@@ -1,24 +1,3 @@
-"""Task 4 security tests: toggleable HTTP auth/CORS + MQTT credentials/ACL.
-
-Covers:
-- Bearer/Basic token auth on write endpoints (401 + WWW-Authenticate) and
-  pass-through when valid; GET endpoints stay open.
-- /api/auth/status reporting {"authRequired": bool}.
-- CORS origin allowlist vs wildcard vs mismatch (JSON, OPTIONS, SSE).
-- 500 responses never leak internal exception details.
-- MqttService optional username/password/TLS wiring (anonymous by default,
-  password never printed to stdout).
-- docker/emqx/acl.conf structural sanity (legacy fallback + scoped roles).
-- Phase 5A PKI foundation: openssl-only scripts/gen-certs.sh + gitignored
-  certs/ directory (plans/phase-5-security-hardening.md Task A1).
-- Phase 5A broker TLS listener: entrypoint-generated emqx-tls.hocon
-  (mqtts 8883), compose ports + read-only cert mounts, Dockerfile
-  EXPOSE (Task A2). The former WSS listener (:8084) and `mobile` broker
-  role are removed; tests also pin their absence.
-
-Runs the real handler through a live ThreadedHTTPServer (same pattern as
-test_api_controller.py) with mocked MQTT; everything shuts down cleanly.
-"""
 
 import base64
 import http.client
@@ -322,12 +301,6 @@ SERVER_DOCKERFILE = REPO_ROOT / "server" / "Dockerfile"
 
 
 def _sse_handshake(base, path, headers=None):
-    """Performs an SSE GET and returns (status, headers) without reading the body.
-
-    The server keeps the stream open (heartbeats every 15s), so the response
-    body must never be consumed by tests; closing the socket triggers the
-    handler's BrokenPipeError cleanup path.
-    """
     port = int(base.rsplit(":", 1)[1])
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
     try:
@@ -474,15 +447,6 @@ def pem_cert(tmp_path_factory):
 
 
 class TestDockerfileHealthcheckCaSelection:
-    """Phase E review L2 — functional: extract the HEALTHCHECK python probe
-    from server/Dockerfile and execute it with a stubbed urlopen.
-
-    CA candidate order: WEB_TLS_CA -> MQTT_TLS_CA -> /run/certs/ca.crt. The
-    first *existing* file is passed as cafile; when none exists the probe
-    must fall back to the system trust store (ssl.create_default_context())
-    instead of crashing with FileNotFoundError. With WEB_TLS_CERT unset the
-    plain-HTTP probe runs with context=None.
-    """
 
     HEALTHCHECK_RE = re.compile(r'CMD python3 -c "(.*)"\s*\|\| exit 1')
 
@@ -1432,12 +1396,6 @@ class TestComposeConfigValidation:
 
 
 class TestPhaseBEmqxSuperuserScoping:
-    """Task B1: the `server` bootstrap user must NOT be an EMQX superuser.
-
-    The scoped ACL already grants `server` full `smarthome/#` access; a
-    superuser bypasses ACL evaluation entirely, which is unjustified for the
-    web service account.
-    """
 
     def test_entrypoint_bootstrap_server_is_not_superuser(self):
         script = ENTRYPOINT_FILE.read_text(encoding="utf-8")

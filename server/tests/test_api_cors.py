@@ -1,10 +1,3 @@
-"""Tests for Smart Home Server HTTP API CORS headers and MQTT telemetry timestamps.
-
-Phase 5C — Task C3: CORS_ALLOWED_ORIGINS defaults to "" (no cross-origin
-allowed); explicit allowlists keep working; the hardened profile refuses to
-start with CORS_ALLOWED_ORIGINS="*" (wildcard + Bearer auth is unsafe) while
-legacy still honours the wildcard explicitly.
-"""
 
 import http.client
 import importlib

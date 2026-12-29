@@ -1,12 +1,3 @@
-/**
- * PinEnrollmentForm (Phase 5G — Task G2; Phase G H2): 4–8 digit PIN setup +
- * optional biometric enrolment. Used by SplashScreen (first run) and
- * SettingsScreen (change PIN). Validation SSOT is @repo/validators PinSchema;
- * the plaintext PIN only lives in local component state until
- * AuthContext.setPin (first enrolment) or AuthContext.changePin (change mode —
- * requires the CURRENT PIN) stores the stretched hash in SecureStore, then it
- * is cleared from memory.
- */
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { PinSchema, isWeakPin } from '@repo/validators';

@@ -1,7 +1,3 @@
-/**
- * Level 1: Primitive Tokens (Giá trị thô không phụ thuộc ngữ cảnh)
- * Nguồn: Figma Node-ID 2-199 & 2-115
- */
 
 export const primitiveColors = {
   // Bảng màu trung tính & nền sáng

@@ -1,14 +1,4 @@
 // @vitest-environment happy-dom
-/**
- * Door unlock gate — Phase 5G (Task G2) UI suite.
- *
- * Safety + security invariants:
- *  - DOOR OPEN tap while locked → gate appears, NO MQTT command published
- *  - DOOR OPEN after unlock (correct PIN) → command published
- *  - DOOR CLOSE is ALWAYS ungated (user can always close the door), even locked
- *  - voice "mở cửa" (DOOR OPEN, requiresConfirmation) passes the same gate
- *  - SplashScreen enforces first-run PIN enrolment and verify-on-entry
- */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';

@@ -34,9 +34,6 @@ class _FakeResponse:
 
 
 class _HugeBodyResponse:
-    """Response double backed by a 10 MiB body: records every read() bound it
-    was given and how many bytes it actually handed out, so a test can prove
-    the webhook path never asks for (or buffers) unbounded data."""
 
     BODY_SIZE = 10 * 1024 * 1024
 
@@ -289,8 +286,6 @@ class TestSecurityValidation:
 
 
 class TestExpandedBlockedRanges:
-    """Phase 5D — Task D1: webhook targets in private/special-use IP ranges
-    must be rejected, not just loopback/link-local (SSRF egress hardening)."""
 
     @pytest.mark.parametrize("url", [
         "http://192.168.1.1/hook",               # RFC1918
@@ -335,8 +330,6 @@ class TestExpandedBlockedRanges:
 
 
 class TestIsBlockedIpSignature:
-    """Nit review finding: the type hint must use the public address union,
-    not the private `ipaddress._BaseAddress` implementation detail."""
 
     def test_is_blocked_ip_annotates_public_address_union(self):
         hints = typing.get_type_hints(rule_engine_module._is_blocked_ip)
@@ -344,8 +337,6 @@ class TestIsBlockedIpSignature:
 
 
 class TestPrivateTargetEscapeHatch:
-    """Phase 5D — Task D1: ALLOW_PRIVATE_WEBHOOK_TARGETS=1 restores webhook
-    access to private ranges for lab use, but ONLY under SERVER_SECURITY_PROFILE=legacy."""
 
     @pytest.fixture
     def hatch(self, monkeypatch):
@@ -386,8 +377,6 @@ class TestPrivateTargetEscapeHatch:
 
 
 class TestFailClosedDns:
-    """Phase 5D — Task D2: DNS failure must reject the webhook (fail closed),
-    and validation must return the resolved IP set for pinning."""
 
     def test_unresolvable_hostname_rejected(self, engine, monkeypatch):
         def fake_getaddrinfo(host, port, *args, **kwargs):
@@ -434,10 +423,6 @@ class TestFailClosedDns:
 
 
 class TestWebhookPinning:
-    """Phase 5D — Task D2: the socket must dial the validated IP, never
-    re-resolve the hostname at connect time (DNS-rebinding TOCTOU fix),
-    while TLS SNI / certificate verification and the Host header keep the
-    original hostname."""
 
     def test_http_connection_dials_pinned_ip(self, monkeypatch):
         conn_cls = _get_pinned_conn_class("_PinnedHTTPConnection")
@@ -610,9 +595,6 @@ class TestWebhookPinning:
 
 
 class TestWebhookRedirectsDisabled:
-    """Phase 5D — Task D2: redirects are never followed; a 3xx response is
-    reported but no second request is made (no re-resolution, no cross-scheme
-    downgrade)."""
 
     def test_redirect_is_not_followed(self, engine, monkeypatch):
         instances = []
@@ -648,9 +630,6 @@ class TestWebhookRedirectsDisabled:
 
 
 class TestWebhookResponseReadBound:
-    """Medium review finding: the webhook response body must be read with a
-    bounded size (64 KiB) so a malicious target cannot OOM the rule thread by
-    answering with an arbitrarily large body."""
 
     _READ_BOUND = 65536
 
@@ -682,8 +661,6 @@ class TestWebhookResponseReadBound:
         assert resp.bytes_read <= self._READ_BOUND
 
     def test_real_server_huge_body_does_not_raise(self, monkeypatch):
-        """Integration guard: a real >64 KiB response over a live socket is
-        read up to the cap and never raises."""
         big = b"x" * (128 * 1024)
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -721,10 +698,6 @@ class TestWebhookResponseReadBound:
 
 
 class TestWebhookDefaultTlsContext:
-    """Low review finding: when no ssl_context is supplied, `_post_webhook_pinned`
-    must explicitly build `ssl.create_default_context()` (CERT_REQUIRED +
-    check_hostname=True) and hand it to the HTTPS connection; a context that
-    does not verify certificates must be rejected."""
 
     def _fake_https_conn(self, captured):
         class FakeHttpsConn:
@@ -789,9 +762,6 @@ class TestWebhookDefaultTlsContext:
 
 
 class TestWebhookHostNormalization:
-    """Low review finding: the host used for SNI / Host header must be the
-    same normalized form the validator used (trailing FQDN dot stripped),
-    not the raw `parsed.hostname`."""
 
     def _fake_conn_class(self, captured):
         class FakeConn:
@@ -1143,10 +1113,6 @@ class TestWebhookExecution:
 
 
 class TestWebhookLocalIntegration:
-    """End-to-end pinned POST against a real loopback HTTP server.
-
-    Private targets need the legacy escape hatch (Task D1); without it the
-    rule creation itself must be rejected."""
 
     @pytest.fixture
     def local_http_server(self):

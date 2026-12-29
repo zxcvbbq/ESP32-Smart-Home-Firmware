@@ -14,11 +14,6 @@ import {
 
 export type AppTab = 'home' | 'events' | 'settings';
 
-/**
- * SSE-era broker config: the "broker" is now the Smart Home Web Server.
- * `host` is the server hostname/IP; `clientId` is an ephemeral per-session
- * diagnostics label (never persisted, never used for server auth).
- */
 export interface BrokerConfig {
   host: string;
   clientId: string;
@@ -32,10 +27,6 @@ export type ServerApiScheme = 'http' | 'https';
 export interface PersistedServerApiConfig {
   scheme: ServerApiScheme;
   serverPort: number;
-  /**
-   * Optional dedicated REST host overriding the MQTT broker host (Phase 5F —
-   * "Server URL" field in Settings). Empty/undefined → derive from broker host.
-   */
   serverHost?: string;
   /** Ref to the Bearer token inside SecureStore — the token itself is NEVER here. */
   authTokenRef?: string;
@@ -542,13 +533,6 @@ export function saveServerApiConfig(config: PersistedServerApiConfig): Promise<b
 // One-time secret migration: legacy plaintext AsyncStorage → SecureStore (Phase 5F — Task F1)
 // ---------------------------------------------------------------------------
 
-/**
- * Migrates legacy plaintext secrets (`SMARTHOME_SERVER_API_CFG.authToken`) into
- * SecureStore and rewrites the AsyncStorage entry to hold only the ref.
- * Idempotent: entries without plaintext secrets are left byte-identical, so
- * running it on every boot is safe. AsyncStorage is only rewritten AFTER the
- * SecureStore write succeeds, so a failed migration never loses the secret.
- */
 export async function migrateSecretsToSecureStorage(): Promise<void> {
   await migratePlaintextSecret(
     STORAGE_KEYS.SERVER_API_CONFIG,
@@ -558,12 +542,6 @@ export async function migrateSecretsToSecureStorage(): Promise<void> {
   );
 }
 
-/**
- * One-time cleanup for pre-SSE installs: strips the retired WSS broker fields
- * (`port`, `path`, `keepAlive`, `useSsl`, `username`, `passwordRef`) from the
- * persisted broker entry and deletes the retired MQTT password from SecureStore.
- * Idempotent: already-clean entries are left byte-identical.
- */
 export async function migrateLegacyBrokerConfig(): Promise<void> {
   const raw = await safeGetItem(STORAGE_KEYS.BROKER_CONFIG);
   if (raw) {
@@ -589,19 +567,6 @@ export async function migrateLegacyBrokerConfig(): Promise<void> {
   await secureDeleteLegacyItem(LEGACY_SECURE_KEYS.MQTT_PASSWORD);
 }
 
-/**
- * Shared one-time migration: if the raw JSON stored under `storageKey` still
- * carries a plaintext `secretField`, copy it into SecureStore under `secureKey`,
- * then rewrite the entry with only the `refField` ref. AsyncStorage is rewritten
- * AFTER the SecureStore write succeeds, so a failed migration never loses the
- * secret; entries without plaintext secrets are left byte-identical (idempotent).
- *
- * A residual plaintext is NEVER skipped just because `refField` is already set:
- * a previous boot may have written SecureStore but crashed before the AsyncStorage
- * rewrite, leaving `secretField` + `refField` coexisting. In that case the
- * SecureStore write is repeated idempotently and the entry is rewritten (via
- * `safeSetItem`) to strip the plaintext again.
- */
 async function migratePlaintextSecret(
   storageKey: string,
   secretField: string,

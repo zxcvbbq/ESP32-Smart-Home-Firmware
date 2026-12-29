@@ -1,7 +1,3 @@
-/**
- * Dual-Layer Finite State Machines (FSM)
- * Bảng chuyển đổi trạng thái đóng băng (Frozen Transitions) & Pure Check Functions
- */
 
 // --- 1. BROKER CONNECTION FSM ---
 export const BROKER_STATUSES = [

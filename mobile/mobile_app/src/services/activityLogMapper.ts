@@ -20,11 +20,6 @@ export interface ActivityLogDraft {
   rawPayload?: string;
 }
 
-/**
- * Pure mapper translating a validated `smarthome/logs` payload (contract v2.0.0)
- * into a key-based structured log entry for ActivityLogScreen.
- * Returns null (fail-closed) for unknown devices, foreign hardware IDs, or invalid RFID data.
- */
 export function mapMqttLogToActivityLog(
   log: MqttLogPayload,
   rawPayload?: string

@@ -1,7 +1,3 @@
-/**
- * Exponential Backoff with Jitter Algorithm
- * Formula: waitMs = min(maxMs, baseMs * 2^attempt) + random(0, jitterMs)
- */
 
 export interface BackoffConfig {
   baseMs: number;

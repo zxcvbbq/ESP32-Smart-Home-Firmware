@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""
-Smart Home MQTT Test Server & Web Service
-Entrypoint for launching the server.
-"""
 
 import argparse
 import os
@@ -38,16 +34,6 @@ TLS_HANDSHAKE_TIMEOUT_SECONDS = 10.0
 
 
 class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
-    """Multi-threaded HTTP Server for handling concurrent requests and SSE streams.
-
-    Phase E (review H1): when TLS is enabled the accepted socket is wrapped
-    here with ``do_handshake_on_connect=False`` and the handshake is completed
-    inside the worker thread (``process_request_thread``). The accept loop
-    therefore never performs a handshake itself: a TCP client that connects
-    but never sends a ClientHello (port scanner, half-open probe) can only
-    stall its own worker thread — never ``serve_forever()`` and the other
-    clients behind it.
-    """
 
     daemon_threads = True
     # Set by main() when the HTTPS listener is enabled; None keeps plain HTTP.
@@ -120,26 +106,6 @@ def validate_startup_security(
     mqtt_tls_ca: str = "",
     mqtt_tls_insecure: bool = False,
 ) -> None:
-    """Fails fast on unsafe startup combinations (Phase 5C - Tasks C1/C3,
-    Phase 5D - Task D1, Phase E - Task E1).
-
-    Mirrors the EMQX entrypoint pattern: under the default "hardened" profile
-    the server refuses to start without a non-empty SERVER_AUTH_TOKEN, and
-    refuses any wildcard "*" entry in CORS_ALLOWED_ORIGINS — whether the whole
-    value or one entry of a comma-separated allowlist (wildcard CORS with
-    Bearer auth lets any website read authenticated API responses; finding
-    N1). It also refuses ALLOW_PRIVATE_WEBHOOK_TARGETS, whose SSRF escape
-    hatch only makes sense for the legacy classroom profile. Phase E1 adds
-    the broker-link guards: MQTT_TLS_INSECURE=true is legacy-only (never run
-    with certificate verification disabled), MQTT credentials configured
-    without MQTT_TLS_CA are refused (they would cross the wire in plaintext
-    on the mqtts-less listener), and a configured MQTT_TLS_CA must point at
-    an existing, readable file in every profile (review L1: a typo'd path
-    must fail fast with a clear message instead of a paho traceback). An
-    unauthenticated, wildcard-CORS, private-target, insecure-TLS or
-    plaintext-credential deployment can only ever happen through an
-    explicit, deliberate `SERVER_SECURITY_PROFILE=legacy` opt-out.
-    """
     if profile == "hardened" and not (auth_token or "").strip():
         print(
             "SECURITY: SERVER_SECURITY_PROFILE=hardened requires a non-empty SERVER_AUTH_TOKEN.\n"
@@ -208,14 +174,6 @@ def validate_startup_security(
 
 
 def validate_web_tls(cert_path: str, key_path: str) -> None:
-    """Fails fast on a broken WEB_TLS_CERT/WEB_TLS_KEY pair (Phase E - Task E2).
-
-    The two env vars are a set: one without the other would silently bind a
-    half-configured listener, so the server refuses to start (SystemExit(1))
-    with a clear stderr message. When both are configured, each file must
-    exist and be readable — a typo'd path must not surface later as a cryptic
-    SSL handshake error on first browser visit.
-    """
     cert_set = bool((cert_path or "").strip())
     key_set = bool((key_path or "").strip())
     if cert_set != key_set:
@@ -244,12 +202,6 @@ def validate_web_tls(cert_path: str, key_path: str) -> None:
 
 
 def build_web_ssl_context(cert_path: str, key_path: str) -> ssl.SSLContext:
-    """Builds the server-side TLS context for the web listener (Task E2).
-
-    stdlib only: TLSv1.2 minimum, server certificate chain loaded from the
-    configured paths. Callers wrap the listening socket with the returned
-    context (server_side=True) to serve HTTPS on WEB_PORT.
-    """
     ssl_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ssl_ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ssl_ctx.load_cert_chain(certfile=cert_path, keyfile=key_path)

@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""
-Deterministic Smart Home Earcon Generator (16kHz 16-bit mono PCM WAV).
-Mirrors `src/services/soundSpecs.ts` so Native (`expo-audio`) and Web (`Web Audio API`)
-share the exact same acoustic palette.
-
-Usage:
-    python mobile/mobile_app/scripts/generate-earcons.py
-"""
 from __future__ import annotations
 
 import math

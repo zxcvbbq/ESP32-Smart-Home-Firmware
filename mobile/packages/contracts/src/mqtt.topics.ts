@@ -1,12 +1,3 @@
-/**
- * MQTT Topics & Payloads SSOT v2.0.0
- * Đồng bộ với firmware checkpoint 1 (member3/hardware-integration):
- *   - docs/contracts/mqtt-contract.md   (đặc tả)
- *   - docs/contracts/mqtt-contract.json (bản máy đọc, dùng cho test/CI)
- *
- * App -> ESP32 : JSON {device,id,action,data}          trên `smarthome/cmd`
- * ESP32 -> App : JSON {device,id,action,success,data}  trên `smarthome/logs`
- */
 
 export const MQTT_CONTRACT_VERSION = "2.0.0";
 
@@ -17,10 +8,6 @@ export const MQTT_TOPICS = {
 
 export type MqttTopic = (typeof MQTT_TOPICS)[keyof typeof MQTT_TOPICS];
 
-/**
- * @deprecated Contract v1.0.0 (topic riêng cho từng thiết bị). Firmware
- * checkpoint 1 không còn publish/subscribe các topic này — chỉ giữ để tham khảo.
- */
 export const LEGACY_MQTT_TOPICS_V1 = {
   CMD_LIGHT: "smarthome/cmd/light",
   CMD_DOOR: "smarthome/cmd/door",
@@ -101,10 +88,6 @@ export type SystemOnlineState = (typeof SYSTEM_ONLINE_STATES)[number];
 export const ACCESS_RESULTS = ["GRANTED", "DENIED"] as const;
 export type AccessResult = (typeof ACCESS_RESULTS)[number];
 
-/**
- * Structured `data` payload emitted by firmware `RFID_READER` on `RFID_TAG_DETECTED`
- * (matches `rfidDataSchema` in `docs/contracts/mqtt-contract.json` v2.0.0).
- */
 export interface RfidTagData {
   /** Uppercase hexadecimal UID without separators (2..16 hex chars, up to 8 bytes). */
   tagId: string;
@@ -112,11 +95,6 @@ export interface RfidTagData {
   tagLen: number;
   /** Authorization outcome; optional for backward compatibility with legacy logs. */
   result?: AccessResult;
-  /**
-   * Optional compile-time firmware denial reason (e.g. "REPLAY_WINDOW"),
-   * present only on DENIED outcomes (mirrors `rfidDataSchema.reason` in
-   * docs/contracts/mqtt-contract.json).
-   */
   reason?: string;
 }
 

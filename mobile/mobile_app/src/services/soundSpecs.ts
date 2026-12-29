@@ -35,11 +35,6 @@ export interface EarconTone {
   peak: number;
 }
 
-/**
- * Psychoacoustic Smart Home earcon palette (Apple Home / Philips Hue inspired).
- * Short durations (22ms–440ms), soft envelopes, clear rising/falling affordance.
- * Shared by Web Audio API synthesizer and mirrored in scripts/generate-earcons.py.
- */
 export const SOUND_CUE_SPECS: Record<SoundCue, readonly EarconTone[]> = {
   uiClick: [
     { startSec: 0, durationSec: 0.024, freqStart: 780, freqEnd: 520, wave: 'sine', peak: 0.16 },

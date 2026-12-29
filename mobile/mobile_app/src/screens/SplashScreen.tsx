@@ -10,16 +10,6 @@ import { LanguageToggle } from '../components/common/LanguageToggle';
 import { PinEnrollmentForm } from '../components/auth/PinEnrollmentForm';
 import { radius, spacing } from '@repo/design-tokens';
 
-/**
- * SplashScreen (Phase 5G — Task G2) entry modes:
- *  - 'enter'  : auth bootstrap still running — legacy hero, button disabled
- *               until the auth state resolves (no unverified fast-tap entry).
- *  - 'enroll' : first run / no PIN configured — PIN setup (4–8 digits, optional
- *               biometric) is REQUIRED before unlocking into the app.
- *  - 'verify' : PIN configured — entering the dashboard requires biometric or
- *               PIN verification via AuthContext.requireUnlock().
- * The persisted `APP_IS_UNLOCKED` boolean no longer bypasses this gate.
- */
 export type SplashMode = 'enter' | 'verify' | 'enroll';
 
 interface SplashScreenProps {

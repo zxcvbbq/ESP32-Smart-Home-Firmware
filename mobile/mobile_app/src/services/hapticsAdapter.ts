@@ -12,12 +12,6 @@ const WEB_VIBRATE_PATTERNS: Record<HapticPattern, number | number[]> = {
   notificationError: [48, 38, 48, 38, 72],
 };
 
-/**
- * Cross-platform Haptics edge adapter:
- * - iOS / Android: `expo-haptics` tactile engine
- * - Mobile Web (Android Chrome): `navigator.vibrate` graceful fallback
- * - Desktop Web / Node test runtime: safe no-op
- */
 export function createHapticsAdapter(): HapticsPort {
   return {
     trigger(pattern: HapticPattern): void {

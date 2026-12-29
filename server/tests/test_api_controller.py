@@ -1,10 +1,3 @@
-"""Integration tests for server/controllers/api_controller.py (ApiController).
-
-Exercises the real handler through a live ThreadedHTTPServer bound to
-127.0.0.1:0 (ephemeral port). MqttService is mocked (no broker) and
-RuleEngine uses a tmp_path rules.json so tracked data/rules.json is never
-dirtied. The server is shut down cleanly in fixture teardown.
-"""
 
 import http.client
 import json
@@ -499,12 +492,6 @@ def _sse_handshake(base, headers=None):
 
 
 class TestSseColdJoinHardened:
-    """GET /api/stream must validate the token BEFORE entering the stream loop.
-
-    Cold-join = a brand new client connection: no token → immediate 401 JSON
-    (no event-stream headers, no hanging request); valid token → the SSE
-    handshake completes with 200 + text/event-stream.
-    """
 
     def test_sse_cold_join_without_token_is_immediate_401(self, hardened_sse_api):
         status, headers, body = _request(hardened_sse_api["base"], "/api/stream")

@@ -1,9 +1,3 @@
-"""Tests for server/services/event_db.py (EventDatabase) and its integration
-with LogStore and the ApiController /api/logs pagination/filtering API.
-
-Every database is created under pytest's tmp_path so the real
-server/data/events.db is never dirtied by tests.
-"""
 
 import json
 import threading

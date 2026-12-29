@@ -5,9 +5,6 @@
 
 // Pure logic — no Arduino.h, host-testable
 
-/**
- * Manages FR3 PIR-to-Light automation with quiet-period auto-OFF and manual override.
- */
 class LightAutomation
 {
 public:

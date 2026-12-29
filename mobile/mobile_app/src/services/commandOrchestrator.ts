@@ -91,11 +91,6 @@ export interface CommandOrchestratorDeps {
 const OFFLINE_LOG_COOLDOWN_MS = 3000;
 const LIGHT_AUTO_RETRY_DELAY_MS = 1500;
 
-/**
- * Coordinates optimistic device commands, shared watchdog timers, bounded safe
- * LIGHT 1x QoS-0 retry, multi-user pending action isolation, Cold-Join snapshot
- * hydration, incoming `smarthome/logs` confirmations, and structured events/logs.
- */
 export class CommandOrchestrator {
   private readonly getState: () => DeviceStateModel;
   private readonly dispatch: (action: DeviceAction) => void;
@@ -320,18 +315,10 @@ export class CommandOrchestrator {
     }
   }
 
-  /**
-   * Returns true once this tab has observed live MQTT telemetry or hydrated an authoritative
-   * snapshot, allowing it to answer same-browser sibling peer sync requests.
-   */
   hasAuthoritativeState(): boolean {
     return this.hasAuthoritativeView;
   }
 
-  /**
-   * Mirrors an active `DOOR_JAMMED` alert from a same-browser sibling tab (e.g. when this
-   * tab reconnected mid-flight while another tab's 4s door watchdog was already ticking).
-   */
   syncRemoteDoorJam(): boolean {
     const state = this.getState();
     if (!state.canSendCommands || state.doorFsm === 'JAMMED') return false;
@@ -342,12 +329,6 @@ export class CommandOrchestrator {
     return true;
   }
 
-  /**
-   * Applies an optional Cold-Join or same-browser peer snapshot on connect/reconnect.
-   * Respects per-domain live flags so fresher live MQTT logs never get overwritten,
-   * while still syncing all other domains (Light, Door/JAMMED, Motion, RFID) that changed
-   * while this client was offline.
-   */
   applyColdJoinSnapshot(snapshot: ColdJoinSnapshot | null): boolean {
     if (!snapshot || this.hasHydratedSnapshotSinceConnect) return false;
     const state = this.getState();
@@ -444,11 +425,6 @@ export class CommandOrchestrator {
     return changed;
   }
 
-  /**
-   * Read-only observer for `smarthome/cmd` (contract v2.0.0) so sibling tabs / other users
-   * see in-flight `PENDING_*` transitions and detect `DOOR_JAMMED` (4s timeout) simultaneously
-   * without duplicating commands or amplifying LIGHT auto-retries.
-   */
   handleIncomingCommand(rawPayload: string): void {
     const parsed = parseMqttCommandPayload(rawPayload);
     if (!parsed.success || !parsed.data) return;

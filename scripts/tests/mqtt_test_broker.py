@@ -1,17 +1,3 @@
-"""Minimal in-process MQTT 3.1.1 TCP test broker (Python stdlib only).
-
-Used exclusively by scripts/tests/* to verify real TCP wire frames produced by
-fake_esp32.py, golden_runner.py, and periodic_toggle.py without requiring an
-external Docker EMQX instance.
-
-Supports:
-  - CONNECT (captures client_id, keep_alive, will topic/payload/retain) + CONNACK
-  - SUBSCRIBE (+ wildcard & exact topics) + SUBACK + retained delivery
-  - PUBLISH (QoS 0, tracks retain flag, fans out to matching subscribers)
-  - PINGREQ -> PINGRESP
-  - DISCONNECT (clean disconnect suppresses LWT)
-  - Abrupt TCP close -> publishes registered LWT to subscribers
-"""
 
 from __future__ import annotations
 

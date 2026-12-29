@@ -1,13 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SseFrameParser, type SseEvent } from '../sseParser';
 
-/**
- * Server wire format (server/controllers/api_controller.py `GET /api/stream`):
- *   - every log entry  → `data: {json}\n\n`
- *   - keep-alive       → `: keepalive\n\n` (comment frame, every 15s of silence)
- * The parser must be a pure incremental text sink: chunks may split frames at
- * ANY byte boundary and may use either LF or CRLF line endings.
- */
 interface Collector {
   events: SseEvent[];
   comments: string[];

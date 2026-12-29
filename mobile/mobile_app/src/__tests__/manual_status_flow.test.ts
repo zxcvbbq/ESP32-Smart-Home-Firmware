@@ -34,12 +34,6 @@ import type { ActivityLogDraft } from '../services/activityLogMapper';
 const t = (key: TranslationKey, params?: Record<string, string | number>) =>
   formatTranslation(translations.vi[key], params);
 
-/**
- * Full manual Light ON/OFF and Door OPEN/CLOSE status reporting harness:
- * Combines CommandOrchestrator + createSyncDeviceDispatch + mapDeviceEventToFeedback
- * + ToastQueueEngine + FeedbackEngine + DoorOpenMonitor + ActivityLog emission,
- * with a delayed React commit (16ms) and 0ms localhost fake_esp32 echo!
- */
 function createFullManualStatusRig() {
   let now = 2000; // past boot grace unless explicitly re-entered
   const stateRef = {

@@ -28,12 +28,6 @@ export interface ColdJoinSnapshot {
   isSecurityAlert?: boolean | null;
 }
 
-/**
- * Derives the latest known hardware state snapshot from newest-first `/api/logs` entries
- * (returned by `server/services/log_store.py`). Hardware state is hydrated strictly from
- * verified `smarthome/logs`; unanswered `DOOR` commands on `smarthome/cmd` older than
- * `WATCHDOG_DOOR_MS` (4s) while ESP32 is online surface `doorJammed: true` across devices.
- */
 export function deriveColdJoinSnapshot(
   entries: unknown,
   nowMs: number = Date.now()
@@ -161,29 +155,10 @@ export function deriveColdJoinSnapshot(
 }
 
 export interface FetchColdJoinOptions {
-  /**
-   * Phase 5F (Task F3): shared production client (Bearer auth + timeout). It is
-   * the ONLY transport: hydration never downgrades to an unauthenticated raw
-   * `fetch`, and when no client is available the hydrator simply returns null.
-   */
   client?: ServerApiClient;
-  /**
-   * Phase 5F: invoked when the server answers HTTP 401 so the caller can
-   * surface an explicit "auth required" state instead of silently-empty data.
-   */
   onAuthRequired?: () => void;
 }
 
-/**
- * Optional, fail-open Cold-Join snapshot fetcher for 2nd+ Mobile users joining after
- * ESP32 is already online (Decision 1A). Never throws and is bounded by the client
- * timeout; when no `client` is available it returns null instead of falling back to
- * an unauthenticated raw `fetch`.
- *
- * Phase 5F: the request carries the Bearer token and the client timeout; transient
- * network errors still fail open, but HTTP 401 triggers `onAuthRequired` (explicit
- * auth state).
- */
 export async function fetchServerColdJoinSnapshot(
   options: FetchColdJoinOptions = {}
 ): Promise<ColdJoinSnapshot | null> {

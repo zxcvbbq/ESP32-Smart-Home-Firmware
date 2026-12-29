@@ -15,13 +15,6 @@ ALLOWED_SECURITY_PROFILES = ("hardened", "legacy")
 
 
 def resolve_security_profile(raw: Any) -> str:
-    """Normalizes and validates the SERVER_SECURITY_PROFILE value.
-
-    Accepts any string (or None); case and surrounding whitespace are
-    ignored. Raises ValueError naming the env var for anything outside
-    ALLOWED_SECURITY_PROFILES, so a typo can never silently downgrade
-    the deployment to a weaker posture than intended.
-    """
     value = ("" if raw is None else str(raw)).strip().lower()
     if value not in ALLOWED_SECURITY_PROFILES:
         raise ValueError(
@@ -35,14 +28,6 @@ _RATE_LIMIT_UNITS = {"sec": 1.0, "min": 60.0, "hour": 3600.0}
 
 
 def resolve_rate_limit(raw: Any, env_name: str = "RATE_LIMIT") -> Tuple[int, float]:
-    """Parses a "<count>/<unit>" rate limit into (capacity, refill_per_second).
-
-    Accepts units sec/min/hour (case-insensitive); "30/min" becomes
-    (30, 0.5) — a client may burst to 30 requests and then sustain one
-    every 2 seconds. Raises ValueError naming `env_name` for malformed,
-    zero or negative values so a typo fails fast at startup instead of
-    silently disabling (or iron-fisting) a limit.
-    """
     text = ("" if raw is None else str(raw)).strip().lower()
     count_text, sep, unit_text = text.partition("/")
     invalid = ValueError(
@@ -61,13 +46,6 @@ def resolve_rate_limit(raw: Any, env_name: str = "RATE_LIMIT") -> Tuple[int, flo
 
 
 def resolve_positive_int(raw: Any, env_name: str) -> int:
-    """Parses a strict positive integer from an environment value.
-
-    Accepts plain ASCII digits only (no signs, separators or other digit
-    systems); rejects zero, negatives and malformed values with a
-    ValueError naming `env_name` so a typo fails fast at startup instead of
-    silently disabling a bound (rate-limit caps, audit retention).
-    """
     text = ("" if raw is None else str(raw)).strip()
     invalid = ValueError(
         f"Invalid {env_name} {raw!r}: expected a positive integer, e.g. '10000'"
@@ -83,11 +61,6 @@ def resolve_positive_int(raw: Any, env_name: str) -> int:
 def validate_command_payload(
     device: Any, device_id: Any, action: Any, data: Any
 ) -> Tuple[str, int, str, Dict[str, Any], str]:
-    """Validate and compactly serialize an MQTT command payload.
-
-    Returns (device, device_id, action, data, serialized_json).
-    Raises ValueError if any field violates the MQTT command contract.
-    """
     if not isinstance(device, str):
         raise ValueError("Invalid 'device': must be a string (LIGHT or DOOR)")
     norm_device = device.strip().upper()

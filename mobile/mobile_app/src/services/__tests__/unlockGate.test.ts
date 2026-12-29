@@ -1,14 +1,3 @@
-/**
- * Unlock Gate — Phase 5G (Task G1) RED suite.
- *
- * Covers the pure, host-testable unlock policy:
- *  - attempt windows (canAttempt) incl. lockout boundary & clock edge cases
- *  - exponential lockout math: 5th consecutive failure locks 30s, then 2^n × 30s
- *    (exponent clamped so the value can never overflow to Infinity)
- *  - failure bookkeeping immutability & success reset
- *  - salted PIN hashing (SHA-256 via injected/expo-crypto digest) + constant-time compare
- *  - @repo/validators SSOT: PIN schema + API token schema
- */
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import {

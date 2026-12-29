@@ -56,17 +56,6 @@ RATE_LIMITED_READ_PATHS = GATED_GET_PATHS | {"/api/auth/status"}
 
 
 def resolve_client_ip(peer: str, xff_header: Optional[str]) -> str:
-    """Returns the bucket key for rate limiting (Phase 5C - Task C4).
-
-    `X-Forwarded-For` is honoured ONLY from loopback peers (the whole
-    127.0.0.0/8 range and ::1, via ipaddress.is_loopback), i.e. when the
-    server sits behind a local TLS proxy that appends to the header. The
-    RIGHTMOST hop is used (review N3): append-style proxies
-    (`proxy_add_x_forwarded_for`) append the address they saw, so a
-    client-injected leftmost entry can never choose the bucket. Direct
-    clients can never spoof their way into someone else's bucket (or into a
-    fresh one per request).
-    """
     try:
         trusted_proxy = ipaddress.ip_address(peer).is_loopback
     except ValueError:
@@ -84,19 +73,6 @@ def resolve_client_ip(peer: str, xff_header: Optional[str]) -> str:
 
 
 class RateLimiter:
-    """In-memory token-bucket rate limiter keyed by (client_ip, bucket).
-
-    Phase 5C (Task C4). stdlib-only: one dict + one threading.Lock shared by
-    every request thread of the ThreadingHTTPServer. Each bucket holds up to
-    `capacity` tokens and refills continuously at `refill_per_second`, so a
-    client may burst to capacity and then sustain the refill rate. Memory
-    stays bounded: buckets idle longer than `idle_ttl` are dropped and the
-    map is capped at `max_ips` entries by evicting least-recently-active
-    buckets first (spoofed source addresses cannot grow it without bound).
-
-    The concurrent-SSE cap is separate (see sse_acquire/sse_release): it is
-    a per-IP counter, not a token bucket.
-    """
 
     def __init__(
         self,
@@ -133,12 +109,6 @@ class RateLimiter:
         return self._max_ips
 
     def check(self, client_ip: str, bucket: str) -> Tuple[bool, int]:
-        """Consumes one token from (client_ip, bucket).
-
-        Returns (allowed, retry_after_seconds); retry_after is the ceil-time
-        until one token exists and is only meaningful when allowed is False.
-        Unknown bucket names are allowed through (fail-open for config gaps).
-        """
         if bucket not in self._rules:
             return True, 0
         capacity, refill = self._rules[bucket]
@@ -159,10 +129,6 @@ class RateLimiter:
             return False, math.ceil((1.0 - state[0]) / refill)
 
     def sse_acquire(self, client_ip: str) -> bool:
-        """Registers a new SSE stream for client_ip under the cap.
-
-        A cap <= 0 disables limiting (every acquire succeeds).
-        """
         if self._sse_cap <= 0:
             return True
         with self._lock:
@@ -182,9 +148,6 @@ class RateLimiter:
                 self._sse_active[client_ip] = current - 1
 
     def _prune_locked(self, now: float) -> None:
-        """Caller must hold self._lock. Bounds the bucket map: entries idle
-        longer than idle_ttl go first, then least-recently-active entries are
-        evicted while the map holds more than max_ips entries."""
         if len(self._buckets) <= self._max_ips:
             return
         stale = [
@@ -215,26 +178,12 @@ def build_default_rate_limiter() -> RateLimiter:
 
 
 def _parse_query_int(raw: str) -> int:
-    """Strictly parses a non-negative integer from a query parameter.
-
-    Python's int() is lenient: it accepts non-ASCII digits ('١٢٣'), digit
-    group separators ('1_000') and explicit signs ('+1', '-1'). Restrict to
-    plain ASCII digits so only the caller's explicit range checks decide
-    what is valid, keeping bad input on HTTP 400 instead of HTTP 500.
-    """
     if not (raw.isascii() and raw.isdigit()):
         raise ValueError(f"not a plain non-negative integer: {raw!r}")
     return int(raw)
 
 
 def _parse_query_float(raw: str, minimum: float, maximum: float) -> float:
-    """Parses a finite float query parameter and validates `minimum < v <= maximum`.
-
-    float() accepts 'nan'/'inf' and digit separators ('1_0'), so the result
-    is checked with math.isfinite() before the range check; any malformed,
-    non-finite or out-of-range value (including the minimum itself) raises
-    ValueError for the caller to map to HTTP 400.
-    """
     value = float(raw)
     if not math.isfinite(value) or value <= minimum or value > maximum:
         raise ValueError(f"out of range: {raw!r}")
@@ -320,14 +269,6 @@ class ApiController(BaseHTTPRequestHandler):
     # Security helpers (Task 4)
     # ------------------------------------------------------------------
     def _resolve_cors_origin(self) -> Optional[str]:
-        """Returns the Access-Control-Allow-Origin value for this request.
-
-        With the legacy opt-in "*" every origin is allowed. Otherwise the
-        request `Origin` header must exactly match one entry of the
-        comma-separated allowlist; with the Phase 5C default "" (no
-        cross-origin allowed) or origins that are not allowed, no CORS
-        header is sent at all.
-        """
         allowed = (self.cors_allowed_origins or "").strip()
         if allowed == "*":
             return "*"
@@ -352,14 +293,6 @@ class ApiController(BaseHTTPRequestHandler):
                 self.send_header("Vary", "Origin")
 
     def _require_auth(self) -> bool:
-        """Validates the Authorization header for write endpoints (Task 4).
-
-        Returns True when the request may proceed: either authentication is
-        disabled (empty auth_token) or the presented `Authorization: Bearer
-        <token>` / `Authorization: Basic <b64("user:token")>` credentials
-        match the configured token (constant-time comparison). On failure a
-        401 with a WWW-Authenticate challenge is sent and False is returned.
-        """
         expected = (self.auth_token or "").strip()
         if not expected:
             return True
@@ -380,13 +313,6 @@ class ApiController(BaseHTTPRequestHandler):
         return False
 
     def _extract_auth_token(self) -> Optional[str]:
-        """Extracts the candidate token from the Authorization header.
-
-        Supports `Bearer <token>` and `Basic <base64>`; for Basic the
-        decoded `user:password` password (or the whole decoded string when
-        no colon is present) is compared against the configured token.
-        Malformed headers yield None instead of raising.
-        """
         header = (self.headers.get("Authorization") or "").strip()
         if not header:
             return None
@@ -408,12 +334,6 @@ class ApiController(BaseHTTPRequestHandler):
         return None
 
     def _hardened_gate_active(self) -> bool:
-        """True when read APIs must present the Bearer token (Phase 5C, Task C2).
-
-        Active only for the hardened profile with a configured token; under
-        legacy the GETs stay open (today's behaviour). main.py guarantees a
-        non-empty token in hardened deployments via validate_startup_security.
-        """
         return (
             (self.security_profile or "").strip().lower() == "hardened"
             and bool((self.auth_token or "").strip())
@@ -460,12 +380,6 @@ class ApiController(BaseHTTPRequestHandler):
         )
 
     def _enforce_rate_limit(self, bucket: str) -> bool:
-        """Consumes one token for (client_ip, bucket); sends 429 on denial.
-
-        Returns True when the request may proceed. Runs BEFORE auth so
-        token brute-force attempts are throttled by the same budget as
-        legitimate traffic.
-        """
         limiter = self.rate_limiter
         if limiter is None:
             return True

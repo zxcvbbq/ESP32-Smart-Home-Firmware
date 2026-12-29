@@ -18,11 +18,6 @@ interface AppErrorBoundaryState {
   errorMessage: string | null;
 }
 
-/**
- * Fault-isolation React ErrorBoundary (root + per-screen) so an unexpected
- * rendering crash never leaves the user with a blank white screen or blocks
- * emergency hardware controls in sibling tabs (M-06).
- */
 export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorBoundaryState> {
   constructor(props: AppErrorBoundaryProps) {
     super(props);

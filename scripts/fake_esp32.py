@@ -1,23 +1,4 @@
 #!/usr/bin/env python3
-"""Fake ESP32 smart-home device for integration tests without hardware.
-
-Implements MQTT contract v2.0.0 (docs/contracts/mqtt-contract.json):
-- connects with client id FakeESP32_Test (never ESP32_SmartHome_Core),
-- registers Last Will on smarthome/logs (retain=false):
-  {"device":"SYSTEM","id":0,"action":"OFFLINE","success":true,"data":{}},
-- publishes SYSTEM/ONLINE plus initial device logs (LIGHT/OFF, DOOR/CLOSE,
-  MOTION_SENSOR/MOTION_CLEAR) on smarthome/logs with retain=false,
-- subscribes smarthome/cmd, validates JSON commands fail-closed (<= 160 bytes),
-  updates simulated state and publishes success:true logs for valid commands or
-  bounded success:false logs (<= 192 bytes) while leaving state unchanged,
-- on clean shutdown (SIGINT/SIGTERM/SIGBREAK) publishes SYSTEM/OFFLINE before
-  DISCONNECT; on hard kill the broker publishes the registered LWT instead.
-
---replay FILE re-sends a recorded message trace. Each entry is
-{"topic": "smarthome/logs", "payload": {... or "..."}, "retain": false, "delay_ms": 250}.
-
-Uses only Python's standard library, speaking the MQTT 3.1.1 wire format via scripts/mqtt_wire.py.
-"""
 
 import argparse
 from contextlib import ExitStack, suppress

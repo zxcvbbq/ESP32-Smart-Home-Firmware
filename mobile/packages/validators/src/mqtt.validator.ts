@@ -280,10 +280,6 @@ export const MqttLogV2Schema = z.object({
 });
 export type MqttLogV2 = z.infer<typeof MqttLogV2Schema>;
 
-/**
- * Parse and validate a raw `smarthome/logs` payload against contract v2.0.0,
- * enforcing the 192-byte UTF-8 serialization limit.
- */
 export function parseMqttLogV2Payload(raw: string): {
   success: boolean;
   data?: MqttLogPayload;

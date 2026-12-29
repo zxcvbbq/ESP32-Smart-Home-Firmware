@@ -8,11 +8,6 @@ import {
   triggerHapticFeedback,
 } from '../notificationService';
 
-/**
- * The setup.ts mock replaces the native bridges with controllable vi.fn()s.
- * `Platform.OS` is a plain object in the mocked react-native, so tests can
- * flip it between 'web' and 'ios' to exercise both delivery paths.
- */
 type MockOS = 'web' | 'ios' | 'android';
 const setPlatform = (os: MockOS) => {
   (Platform as unknown as { OS: MockOS }).OS = os;

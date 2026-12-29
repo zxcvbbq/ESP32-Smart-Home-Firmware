@@ -1,8 +1,3 @@
-/**
- * Trailing debounced writer that coalesces burst AsyncStorage/localStorage updates
- * (e.g. high-frequency MQTT log storms) into a single write while supporting deterministic
- * `flush()` on unmount and `cancel()` on explicit clear.
- */
 export class DebouncedPersister<T> {
   private readonly writeFn: (value: T) => void | Promise<unknown>;
   private readonly delayMs: number;

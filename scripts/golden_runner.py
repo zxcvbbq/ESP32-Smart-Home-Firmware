@@ -1,25 +1,4 @@
 #!/usr/bin/env python3
-"""Golden-trace runner: one command, pass/fail battery for MQTT contract v2.0.0.
-
-Speaks exclusively Contract v2.0.0 (docs/contracts/mqtt-contract.json):
-- Commands: `smarthome/cmd` (JSON, QoS 0, retain=false)
-- Logs:     `smarthome/logs` (JSON, QoS 0, retain=false)
-
-Sim mode (default): starts scripts/fake_esp32.py as a subprocess and runs the
-full battery — SYSTEM/ONLINE + initial device logs, valid LIGHT/DOOR commands,
-invalid command rejections (DOOR/CLOSED, LIGHT/TOGGLE, wrong id, invalid JSON),
-non-retained log verification, --replay mode (RFID v2 tagId/tagLen), graceful
-shutdown (SYSTEM/OFFLINE before DISCONNECT), and broker LWT on hard kill.
-
-Board mode (--board): runs the core battery against an already-connected ESP32
-or manually started fake_esp32.py, plus prints a v2 hardware checklist.
-
---trace FILE: run the golden JSON command -> log steps from FILE.
---record FILE: record valid command -> log steps as a reusable golden trace.
-
-Exit codes: 0 all checks passed, 1 at least one check failed, 2 environment error.
-Uses only Python's standard library; reuses the wire helpers of fake_esp32.py.
-"""
 
 import argparse
 from contextlib import ExitStack, suppress

@@ -1,22 +1,3 @@
-/**
- * Voice Command Parser (Phase 4 - Task 5)
- *
- * Maps Vietnamese & English spoken/typed phrases to contract-v2.0.0
- * `MqttCommandPayload`s for `smarthome/cmd`:
- *
- *   "bật đèn" / "bat den" / "turn on light"  → LIGHT ON
- *   "tắt đèn" / "tat den" / "light off"      → LIGHT OFF
- *   "mở cửa"  / "mo cua"  / "open door"      → DOOR OPEN  (requiresConfirmation!)
- *   "đóng cửa" / "dong cua" / "close door"   → DOOR CLOSE
- *
- * SECURITY RULE: `DOOR_OPEN` ALWAYS returns `requiresConfirmation: true` so
- * ambient audio or accidental speech can never unlock the door without an
- * explicit confirmation tap. Ambiguous input (conflicting actions, empty or
- * unrelated chatter like "hôm nay trời đẹp", "xin chào", "mở nhạc") never
- * produces a command.
- *
- * Pure TypeScript (no React/MQTT imports) so it is unit-testable in Vitest.
- */
 import { DEFAULT_DEVICE_IDS, MqttCommandPayload } from '@repo/contracts';
 
 export type VoiceIntentKey = 'LIGHT_ON' | 'LIGHT_OFF' | 'DOOR_OPEN' | 'DOOR_CLOSE';
@@ -36,12 +17,6 @@ export type VoiceParseResult =
       normalizedTranscript: string;
     };
 
-/**
- * Normalizes raw speech/transcript text for deterministic phrase matching:
- * lowercase, NFC→NFD with combining diacritics stripped (đ/Đ → d), and all
- * punctuation/symbols collapsed to single spaces. Works for BOTH accented
- * Vietnamese ("bật đèn" → "bat den") and already-unaccented text.
- */
 export function normalizeTranscript(text: string): string {
   const lowered = (text ?? '').toString().toLowerCase().normalize('NFD');
   return lowered
@@ -90,10 +65,6 @@ const INTENT_PHRASES: readonly (readonly [VoiceIntentKey, readonly string[]])[] 
   ],
 ];
 
-/**
- * Whole-word phrase match on the space-normalized transcript. Boundaries
- * keep e.g. "unlock door" from also matching the "lock door" phrase.
- */
 function transcriptIncludes(transcript: string, phrase: string): boolean {
   return new RegExp(`(^| )${phrase}( |$)`).test(transcript);
 }
@@ -116,17 +87,6 @@ function buildIntentCommand(intentKey: VoiceIntentKey): MqttCommandPayload {
 /** Negation tokens that must prevent accidental actuator execution (L-1). */
 const NEGATION_PATTERN = /(^| )(don t|dont|do not|not|never|no|dung|khong|chua)( |$)/;
 
-/**
- * Parses a transcript into a `VoiceParseResult`.
- *
- * - Empty (or punctuation-only) input → `{ matched: false, reason: 'empty' }`.
- * - Negated phrases (e.g. "don't open door", "đừng mở cửa") → `{ matched: false, reason: 'unsupported' }`.
- * - Unrelated ambient chatter → `{ matched: false, reason: 'unsupported' }`.
- * - Conflicting actions in one phrase (e.g. "bật đèn tắt đèn") →
- *   `{ matched: false, reason: 'unsupported' }` — never a lucky DOOR OPEN.
- * - Exactly one matched intent → the contract command, with
- *   `requiresConfirmation` true ONLY for DOOR OPEN.
- */
 export function parseVoiceCommand(transcript: string): VoiceParseResult {
   const normalizedTranscript = normalizeTranscript(transcript);
   if (!normalizedTranscript) {

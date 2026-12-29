@@ -1,6 +1,3 @@
-/**
- * Watchdog Rollback Engine (Headless Timer with Fake Timers Support)
- */
 
 export interface WatchdogOptions {
   timeoutMs: number;

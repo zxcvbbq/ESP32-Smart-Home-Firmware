@@ -1,13 +1,4 @@
 // @vitest-environment happy-dom
-/**
- * Final-review wiring test for the SSE/POST 401 → ServerApiContext.reportAuthRequired()
- * propagation added in [MqttContext.tsx:238]. Before this wiring, an SSE stream 401
- * only flipped the in-context `lastDiagnosticError` (MqttContext's own state) — the
- * explicit `serverAuthRequired` flag (read by SettingsScreen's token field) stayed
- * stuck on `false`. This test mocks ServerStreamClient so we can directly invoke the
- * `onAuthRequired` callback that MqttContext registered, and asserts the shared
- * ServerApiContext flag flips.
- */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, cleanup, act, renderHook } from '@testing-library/react';
@@ -21,11 +12,6 @@ import { FeedbackProvider } from '../context/FeedbackContext';
 import { ServerApiProvider, useServerApi } from '../context/ServerApiContext';
 import { MqttProvider } from '../context/MqttContext';
 
-/**
- * Each `new ServerStreamClient(...)` instance registers a single `onAuthRequired`
- * callback; the test grabs that callback so it can trigger a synthetic 401 in the
- * same tick the MqttContext registers it.
- */
 type StreamAuthCb = () => void;
 const registeredAuthCbs: StreamAuthCb[] = [];
 
@@ -54,12 +40,6 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-/**
- * Reads the latest `serverAuthRequired` + the live `reportAuthRequired` reference
- * from the actual ServerApiProvider. Re-rendering with a key would force a fresh
- * Provider; instead we use a small consumer component that exposes both via a ref
- * so the assertion code can subscribe to updates.
- */
 function captureServerApiHandle() {
   const handle: {
     serverAuthRequired: boolean;

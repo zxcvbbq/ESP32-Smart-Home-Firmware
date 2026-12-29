@@ -10,11 +10,6 @@ import { AppIcons } from '../common/AppIcons';
 import { LiveStatusDot, StatusDotVariant } from '../common/LiveStatusDot';
 import { radius, spacing } from '@repo/design-tokens';
 
-/**
- * SystemAuditCard (Event Summary / Audit Hero Banner)
- * 100% aligned with prototype.html (.event-summary-card lines 662-761 & 1718-1791)
- * Displays live metric status, live pulse dot, and dynamic recovery actions.
- */
 export const SystemAuditCard: React.FC = () => {
   const { esp32Online, isSecurityAlert, resolveSecurityAlert } = useDevice();
   const {

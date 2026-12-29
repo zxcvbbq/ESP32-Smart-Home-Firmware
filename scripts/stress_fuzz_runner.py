@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""Stress, Fuzz, Security, and Observability test runner for esp32_smart_home (Contract v2.0.0).
-
-Uses only Python's standard library + scripts/mqtt_wire.py. Designed to validate Mobile App
-resilience, EMQX concurrency, contract wire bounds (160B cmd / 192B log, retain=false),
-and Cold-Join API health, while auditing Server Rule Engine edge cases read-only.
-
-Examples:
-  # Self-contained automated run (spawns temporary fake_esp32.py):
-  python scripts/stress_fuzz_runner.py --host 127.0.0.1 --port 1883 --spawn-sim --json-out report.json
-
-  # Watch your open Mobile Web tabs react in real time (uses your running fake_esp32.py):
-  python scripts/stress_fuzz_runner.py --host 127.0.0.1 --port 1883 --mobile-live
-"""
 
 import argparse
 from contextlib import ExitStack, suppress

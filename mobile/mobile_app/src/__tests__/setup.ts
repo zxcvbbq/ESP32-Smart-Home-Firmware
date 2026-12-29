@@ -22,11 +22,6 @@ if (typeof (globalThis as any).window === 'undefined') {
   };
 }
 
-/**
- * expo-crypto double (Phase 5G): delegates to node:crypto so tests exercise
- * REAL SHA-256 semantics — hash determinism/verification tests are meaningful,
- * not tautological. Each test file can vi.mocked() these for fault injection.
- */
 vi.mock('expo-crypto', () => ({
   CryptoDigestAlgorithm: {
     SHA1: 'SHA-1',
@@ -42,10 +37,6 @@ vi.mock('expo-crypto', () => ({
   getRandomBytesAsync: vi.fn(async (byteLength: number) => new Uint8Array(randomBytes(byteLength))),
 }));
 
-/**
- * expo-local-authentication double (Phase 5G): hardware present + enrolled +
- * successful authentication by default; tests re-configure per scenario.
- */
 const localAuthState = {
   hasHardware: true,
   isEnrolled: true,

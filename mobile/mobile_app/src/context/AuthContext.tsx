@@ -1,25 +1,3 @@
-/**
- * AuthContext (Phase 5G — Task G2; Phase G review hardening).
- *
- * Security contracts:
- *  - The PIN is NEVER stored in plaintext anywhere. Enrolment stores ONE atomic
- *    SecureStore credential item `{ version, salt, hash }` (see
- *    unlockGate.serializePinCredential) using the versioned, key-stretched
- *    iterated SHA-256 chain in unlockGate.ts. AsyncStorage holds at most the
- *    non-secret biometric flag.
- *  - Verification is fail-closed: while a brute-force lockout is active, even
- *    the correct PIN is refused until the window expires. The lockout state is
- *    PERSISTED (Phase G H1) so killing and relaunching the app cannot reset it;
- *    a corrupted record fails closed (kept as-is, never fabricated).
- *  - Changing the PIN (Phase G H2) requires verifying the CURRENT PIN first
- *    (`changePin(old, new)`); `setPin` only enrols the FIRST PIN and can never
- *    overwrite an existing credential or reset an active lockout.
- *  - `requireUnlock()` is the single gate used by every DOOR OPEN path (card
- *    tap via useMqttCommand, voice commands): it AWAITS bootstrap (fail-closed
- *    pre-hydration, Phase G M1), prompts biometrics first when enabled+
- *    available, and falls back to the PIN modal. A user-cancelled biometric
- *    prompt (Phase G L1) aborts silently instead of opening the PIN modal.
- */
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { PinSchema } from '@repo/validators';
@@ -65,22 +43,12 @@ export interface AuthContextValue {
   lastVerifyFailed: boolean;
   /** Enrols the FIRST PIN (4–8 digits). Refuses to overwrite — use changePin. */
   setPin(pin: string): Promise<boolean>;
-  /**
-   * Phase G H2: replaces the PIN after verifying the CURRENT one. Fails
-   * closed on a wrong current PIN, while locked, or on an invalid new PIN —
-   * and NEVER resets the brute-force lockout.
-   */
   changePin(oldPin: string, newPin: string): Promise<boolean>;
   /** Removes the PIN after verifying the current PIN (M-6: fail-closed). */
   clearPin(currentPin: string): Promise<boolean>;
   /** Verifies a PIN attempt; records lockout failures, resets on success. */
   verifyPin(pin: string, nowMs?: number): Promise<boolean>;
   setBiometricEnabled(enabled: boolean): void;
-  /**
-   * Gate for sensitive actions (DOOR OPEN). Waits for bootstrap, biometric
-   * prompt when enabled, PIN modal fallback; resolves true only when the user
-   * is verified. User-cancelled biometrics resolve false without a prompt.
-   */
   requireUnlock(): Promise<boolean>;
   /** Closes the PIN prompt without unlocking (resolves pending gates false). */
   closePinPrompt(): void;
@@ -102,12 +70,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const hasPinRef = useRef(false);
   const biometricAvailableRef = useRef(false);
   const biometricEnabledRef = useRef(false);
-  /**
-   * Phase G M1: the bootstrap promise — assigned in the mount effect. Any
-   * `requireUnlock()` call before that waits on `whenAuthReady()` (waiters
-   * flushed once the promise exists), so the gate can never decide on a
-   * half-bootstrapped auth state.
-   */
   const authReadyPromiseRef = useRef<Promise<void> | null>(null);
   const authReadyWaitersRef = useRef<(() => void)[]>([]);
   const promptResolverRef = useRef<((unlocked: boolean) => void) | null>(null);

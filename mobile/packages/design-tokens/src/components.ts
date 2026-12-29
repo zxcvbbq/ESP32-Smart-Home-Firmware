@@ -1,8 +1,5 @@
 import { primitiveColors } from "./primitives";
 
-/**
- * Component Tokens & Cross-platform Elevations
- */
 
 export const componentTokens = {
   // Toggle Switch
@@ -38,9 +35,6 @@ export const componentTokens = {
   },
 };
 
-/**
- * Shadows for iOS & Android
- */
 export const elevationStyles = {
   cardLight: {
     shadowColor: "#000000",

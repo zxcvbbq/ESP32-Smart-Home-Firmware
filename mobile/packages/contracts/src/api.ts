@@ -1,6 +1,3 @@
-/**
- * API & Structured Log Contract Types
- */
 
 export interface ApiResponse<T> {
   success: boolean;

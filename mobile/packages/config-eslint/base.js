@@ -17,11 +17,6 @@ export const config = [
   },
 ];
 
-/**
- * Architecture guardrail: UI layers must not touch I/O directly.
- * Features' components/screens go through hooks/services, never the http client,
- * mqtt client, or the local database.
- */
 export const uiBoundary = [
   {
     files: ["**/components/**/*.tsx", "app/**/*.tsx"],

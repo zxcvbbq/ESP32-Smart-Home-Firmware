@@ -264,10 +264,6 @@ export interface FeedbackEngineDeps {
   priorityGateMs?: number;
 }
 
-/**
- * Pure sensory UX coordinator enforcing user toggles, boot-sync silence,
- * per-cue anti-spam cooldowns, priority burst gating, and fail-safe adapter isolation.
- */
 export class FeedbackEngine {
   private readonly getConfig: () => SensoryConfig;
   private readonly haptics: HapticsPort;

@@ -55,9 +55,6 @@ export interface DiagnosticSnapshot {
   lastErrorCode: MqttErrorCode | null;
 }
 
-/**
- * Builds a structured, sanitized diagnostic snapshot safe for UI display and clipboard export.
- */
 export function buildDiagnosticSnapshot(input: DiagnosticSnapshotInput): DiagnosticSnapshot {
   const nowMs = input.nowMs ?? Date.now();
   const serverEndpoint = input.serverUrl.replace(/\/+$/, '');

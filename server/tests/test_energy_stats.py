@@ -1,16 +1,3 @@
-"""Tests for Phase 4 - Task 5 light energy telemetry.
-
-Covers:
-- `EventDatabase.compute_light_energy_stats` interval integration over the
-  SQLite LIGHT ON/OFF log.
-- `LogStore.get_light_energy_stats` in-memory parity (`event_db is None`),
-  parameter validation, and the closed-DB fallback to the in-memory window.
-- `GET /api/stats/energy` served through a live ThreadedHTTPServer
-  (200 default/custom `hours` & `watts`, 400 on invalid values).
-
-Every database lives under pytest's tmp_path so the real
-server/data/events.db is never dirtied.
-"""
 
 import json
 import threading

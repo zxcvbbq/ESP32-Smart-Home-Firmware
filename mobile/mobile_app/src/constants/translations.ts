@@ -1,7 +1,3 @@
-/**
- * Complete Bilingual Internationalization Dictionary (VI / EN)
- * Bóc tách 100% từ prototype.html (lines 2758 - 3350)
- */
 
 export type LanguageCode = 'vi' | 'en';
 
@@ -806,10 +802,6 @@ export const translations = {
 
 export type TranslationKey = keyof typeof translations.vi;
 
-/**
- * Format dynamic translation strings by replacing {param} with values in a
- * single pass (L-5: avoids unescaped RegExp construction and `$&` expansion).
- */
 export function formatTranslation(
   template: string,
   params: Record<string, string | number> = {}

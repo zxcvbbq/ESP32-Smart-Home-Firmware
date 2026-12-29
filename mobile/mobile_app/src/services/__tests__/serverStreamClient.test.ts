@@ -1,15 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ServerStreamClient, type XhrLike } from '../serverStreamClient';
 
-/**
- * Server stream contract (server/controllers/api_controller.py `GET /api/stream`):
- *   200 text/event-stream → `data: {entryJson}\n\n` frames + `: keepalive\n\n`
- *   401 (hardened, bad/missing Bearer)  → no retry, surface onAuthRequired
- *   429 (rate limit / SSE cap)          → honour Retry-After, then reconnect
- *   silence > 30s                       → stale → abort + reconnect
- * The client is XHR-based (onprogress incremental) with a DI-able XhrCtor and
- * DI-able timers so Vitest never touches the network or real time.
- */
 
 class FakeXhr implements Partial<XhrLike> {
   static instances: FakeXhr[] = [];

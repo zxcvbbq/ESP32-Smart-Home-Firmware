@@ -3,13 +3,6 @@ import { View, StyleSheet, TouchableWithoutFeedback } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { useAppTheme } from '../../context/ThemeContext';
 
-/**
- * SafeShield Component
- * 100% Pixel-perfect implementation based on prototype.html:
- * 1. .dock-backdrop-fade (lines 1031-1057): Soft gradient fade behind dock (110px)
- * 2. .dock-safe-shield (lines 1059-1083): 28px misclick interceptor bar
- * 3. .home-indicator-bar (lines 1085-1101): Native iOS 134x5px home gesture bar
- */
 export const SafeShield: React.FC = () => {
   const { isDarkMode, theme } = useAppTheme();
 

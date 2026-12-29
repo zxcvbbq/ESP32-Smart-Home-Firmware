@@ -1,19 +1,3 @@
-"""Phase 5I (Task I1) — CI security scanning structural tests.
-
-Verifies the CI security surface described in
-plans/phase-5-security-hardening.md (Phase I, lines 242-253):
-
-- .github/workflows/security.yml parses as valid YAML and enforces the
-  read-only top-level permissions, the gitleaks / pip-audit / pnpm audit /
-  trivy jobs, and the CodeQL matrix with its scoped write permission.
-- .github/dependabot.yml pins all four ecosystems (pip, npm, docker ×2,
-  github-actions).
-- .github/workflows/core-ci.yml and repo-ci.yml compile every shipped
-  firmware env, including the Phase 5H secure (TLS) and OTA envs.
-
-Everything is parsed with PyYAML (not regex-only) so a malformed workflow
-fails loudly here instead of silently at the next push.
-"""
 
 import pytest
 import yaml
@@ -35,12 +19,7 @@ FIRMWARE_BUILD_ENVS = ("wt32-eth01", "wt32-eth01-secure", "wt32-eth01-ota")
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
-    """SafeLoader that rejects duplicate mapping keys.
-
-    GitHub Actions silently overrides duplicate YAML keys (last wins), which
-    can drop a security-critical block (e.g. a second `permissions:` key).
-    Parsing must fail loudly here instead.
-    """
+    pass
 
 
 def _construct_mapping_unique(loader, node, deep=False):
@@ -148,10 +127,6 @@ class TestSecurityWorkflow:
                 )
 
     def test_trivy_action_release_resolves_on_github(self):
-        """trivy-action v0.28.0-v0.30.0 are uninstallable: their composite
-        steps pin `aquasecurity/setup-trivy@v0.2.1`/`@v0.2.2`, tags deleted
-        upstream, so the job dies at 'Set up job' before any scan runs.
-        v0.31.0+ pin setup-trivy by commit SHA and resolve."""
         known_good = {
             "v0.31.0", "v0.32.0", "v0.33.0", "v0.33.1",
             "v0.34.0", "v0.35.0", "v0.36.0",

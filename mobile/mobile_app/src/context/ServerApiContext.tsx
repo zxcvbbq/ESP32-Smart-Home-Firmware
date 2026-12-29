@@ -22,13 +22,6 @@ import { ApiTokenSchema } from '@repo/validators';
 import { ServerApiClient, resolveServerApiBaseUrl } from '../services/serverApiClient';
 import { SECURE_KEYS, isSecureKey, secureGetItem, secureSetItem } from '../services/secureStorage';
 
-/**
- * Fallback broker host when no dedicated `serverHost` is configured and the
- * broker storage is empty. Mirrors the SSE-era default used by
- * `MqttContext.DEFAULT_BROKER_CONFIG.host` (the canonical default lives there
- * — we only need a sentinel here so `readBrokerConfigSync` returns a real
- * value on cold start).
- */
 const BROKER_HOST_FALLBACK = '192.168.137.1';
 
 export interface ServerApiContextValue {
@@ -102,13 +95,6 @@ export const ServerApiProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     [config, brokerFallbackHost]
   );
 
-  /**
-   * Merges the patch into the current config, persists it, and resolves only
-   * AFTER the AsyncStorage write completes. Callers that immediately trigger a
-   * re-read of storage (Settings "Save & Connect" → connectInternal →
-   * loadServerApiConfig) must await this so the first connect sees the freshly
-   * saved host/scheme/port instead of the previous session's values.
-   */
   const updateServerApiConfig = useCallback(
     (patch: Partial<PersistedServerApiConfig>): Promise<void> => {
       const merged = sanitizeServerApiConfig(

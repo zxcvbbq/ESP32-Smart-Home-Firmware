@@ -1,10 +1,3 @@
-"""Tests for server/services/rfid_store.py and the /api/rfid REST endpoints.
-
-Covers CRUD, UID normalization, invalid UID rejection, duplicate POST -> 409,
-persistence across restart, CORS headers + OPTIONS preflight, and the /rules
-HTML page. HTTP tests exercise the real handler through a live
-ThreadedHTTPServer (same harness as test_api_controller.py).
-"""
 
 import json
 import threading
@@ -22,8 +15,6 @@ from services.rfid_store import DuplicateCardError, RfidWhitelistStore
 
 @pytest.fixture
 def store(tmp_path):
-    """Fresh store per test: tmp_path has no rfid_cards.example.json sibling,
-    so the store starts predictably empty."""
     return RfidWhitelistStore(rfid_file=str(tmp_path / "rfid.json"))
 
 
@@ -305,8 +296,6 @@ class TestRfidApi:
 
 
 class TestCorsHeaders:
-    """Phase 5C (Task C3): CORS defaults to NO cross-origin allowed; the
-    wildcard is an explicit legacy opt-in."""
 
     def test_options_preflight_has_no_origin_header_by_default(self, api):
         status, headers, body = _request(api["base"], "/api/rfid", method="OPTIONS")

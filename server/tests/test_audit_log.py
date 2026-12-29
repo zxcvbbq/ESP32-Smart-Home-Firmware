@@ -1,14 +1,3 @@
-"""Phase 5C — Task C5: durable audit logging + GET /api/audit.
-
-Covers (plans/phase-5-security-hardening.md Task C5):
-- `AuditLog` SQLite sink: WAL mode, thread-safe inserts, newest-first
-  paginated reads, bounded retention (AUDIT_MAX_ROWS pruned on insert).
-- Controller records: 401 auth failures (with auth_used flag), 429 rate
-  limit hits, write operations (POST/PUT/DELETE with resource ids), and SSE
-  stream starts — never logging raw tokens/secrets.
-- GET /api/audit: Bearer-gated in hardened (401/200), open in legacy,
-  paginated via limit/offset, strict 400s on malformed pagination.
-"""
 
 import json
 import sqlite3
@@ -418,9 +407,6 @@ class TestAuditRecording:
 
 
 class TestAuditCommittedBeforeResponse:
-    """Finding M2: a write op's audit row must be committed to SQLite BEFORE
-    the HTTP response goes out — a client that observed the 200 must never
-    miss the audit entry (the old code wrote it after the response body)."""
 
     def test_audit_recorded_before_response_headers_are_sent(self, tmp_path_factory):
         tmp = tmp_path_factory.mktemp("audit_order")
@@ -474,8 +460,6 @@ class TestAuditCommittedBeforeResponse:
     def test_write_audit_row_queryable_immediately_after_response(
         self, tmp_path_factory
     ):
-        """Client-side view of the M2 race: right after the 200 returns, the
-        audit row is already committed (no polling/waiting allowed)."""
         tmp = tmp_path_factory.mktemp("audit_immediate")
         audit = AuditLog(db_path=str(tmp / "audit.db"), max_rows=100)
         handler_cls, _, _, _ = _make_handler(tmp, audit_log=audit)

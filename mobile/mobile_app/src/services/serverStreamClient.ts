@@ -1,21 +1,3 @@
-/**
- * ServerStreamClient — dependency-free incremental SSE client for
- * `GET /api/stream` (server/controllers/api_controller.py).
- *
- * Uses XHR `onprogress` (.responseText grows monotonically) instead of
- * fetch/EventSource so React Native receives bytes incrementally without any
- * polyfill, and so abort/reconnect semantics stay explicit.
- *
- * Behaviour:
- *   - `Authorization: Bearer <token>` from a per-attempt token provider.
- *   - 200 → frames are parsed by SseFrameParser → onEntry / onHeartbeat.
- *   - 401 → onAuthRequired + DISCONNECTED, NO automatic retry (credentials
- *     need user action; the next explicit/foreground connect retries).
- *   - 429 → honours the `Retry-After` header (seconds) before reconnecting.
- *   - any other response, network error, server close, or 30s of stream
- *     silence (staleness) → abort + reconnect with exponential backoff.
- *   - `stop()` aborts the socket, cancels every timer, and is final.
- */
 import { SseFrameParser } from './sseParser';
 import type { ServerLogEntry } from './serverApiClient';
 

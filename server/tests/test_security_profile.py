@@ -1,19 +1,3 @@
-"""Phase 5C — Task C1: SERVER_SECURITY_PROFILE switch + hardened auth default (E1).
-
-Covers (plans/phase-5-security-hardening.md Task C1):
-- `SERVER_SECURITY_PROFILE` resolves to `hardened` (default) or `legacy`,
-  case/space-insensitive; any other value fails fast with a clear ValueError.
-- `validate_startup_security` exits non-zero with a stderr message when the
-  hardened profile runs without a non-empty SERVER_AUTH_TOKEN (mirrors the
-  EMQX entrypoint fail-fast pattern); legacy keeps the old empty-token
-  behaviour.
-- The real `python main.py` entrypoint refuses to start in that state
-  (subprocess-level fail-fast).
-- The profile is injected into ApiController via DI (`security_profile`
-  class attribute), whose construction-time default stays `legacy` so unit
-  tests that build handlers without main.py keep today's explicit,
-  open-GET behaviour.
-"""
 
 import importlib
 import os
@@ -113,8 +97,6 @@ class TestHardenedRequiresToken:
 
 
 class TestAllowPrivateWebhookTargets:
-    """Phase 5D — Task D1: lab escape hatch for private webhook targets
-    (ALLOW_PRIVATE_WEBHOOK_TARGETS), parsed like MQTT_TLS_INSECURE."""
 
     def test_default_is_false(self, config_factory):
         cfg = config_factory()
@@ -136,8 +118,6 @@ class TestAllowPrivateWebhookTargets:
 
 
 class TestHardenedRejectsPrivateWebhookTargets:
-    """Phase 5D — Task D1: the private-target escape hatch is legacy-only;
-    the hardened profile must fail fast (exit non-zero) when it is enabled."""
 
     def test_hardened_with_flag_exits_non_zero_with_message(self, capsys):
         with pytest.raises(SystemExit) as excinfo:
@@ -163,10 +143,6 @@ class TestHardenedRejectsPrivateWebhookTargets:
 
 
 class TestHardenedRejectsWildcardCorsAnywhere:
-    """Finding N1: a "*" entry anywhere in the comma-separated
-    CORS_ALLOWED_ORIGINS list must be rejected in hardened mode, not only an
-    exact whole-string "*". Wildcard CORS with Bearer auth lets any website
-    read authenticated API responses, including via a mixed allowlist."""
 
     @pytest.mark.parametrize(
         "cors_value",
@@ -206,10 +182,6 @@ class TestHardenedRejectsWildcardCorsAnywhere:
 
 
 class TestHardenedMqttTlsGuard:
-    """Phase E1 — Task E1: once the web server authenticates to the broker
-    (MQTT_USERNAME/MQTT_PASSWORD), the hardened profile must refuse to start
-    without MQTT_TLS_CA (credentials would cross the wire in plaintext), and
-    must never start with MQTT_TLS_INSECURE=true (verification disabled)."""
 
     # -- insecure TLS is legacy-only -------------------------------------------
 
@@ -288,10 +260,6 @@ class TestHardenedMqttTlsGuard:
 
 
 class TestMqttTlsCaPathValidation:
-    """Phase E review L1: a non-empty MQTT_TLS_CA must point at an existing,
-    readable file. validate_startup_security fails fast with a clear stderr
-    message (SystemExit 1) instead of letting paho raise a raw
-    FileNotFoundError/IsADirectoryError traceback at MqttService setup."""
 
     def test_missing_ca_file_exits_non_zero_with_message(self, tmp_path, capsys):
         missing = tmp_path / "nope.crt"
@@ -345,8 +313,7 @@ class TestMqttTlsCaPathValidation:
         assert capsys.readouterr().err == ""
 
     def test_main_py_refuses_broken_mqtt_tls_ca_path_without_traceback(self, tmp_path):
-        """The real entrypoint must exit non-zero with a clear SECURITY
-        message — never a raw FileNotFoundError traceback from paho."""
+        
         env = dict(os.environ)
         env["SERVER_SECURITY_PROFILE"] = "legacy"
         env["MQTT_TLS_CA"] = str(tmp_path / "does-not-exist.crt")

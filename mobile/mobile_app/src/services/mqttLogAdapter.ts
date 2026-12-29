@@ -1,13 +1,3 @@
-/**
- * MQTT Log Adapter — contract v2.0.0 (docs/contracts/mqtt-contract.md)
- *
- * Bridges firmware checkpoint 1 wire JSON and the mobile device state machine:
- *   - buildCommandPayload(): builds & validates JSON command for `smarthome/cmd`
- *   - parseLogPayload():     fail-closed JSON parser delegating to `@repo/validators`
- *   - mapLogToActions():     maps 1 validated log into DeviceAction[] for reducer
- *
- * Pure TypeScript module (no React/MQTT I/O) testable directly in Vitest Node.
- */
 import {
   DEFAULT_DEVICE_IDS,
   type LightState,

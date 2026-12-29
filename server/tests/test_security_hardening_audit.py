@@ -1,15 +1,3 @@
-"""Regression tests for the full-stack security hardening audit (Domains 2 & 3).
-
-Covers:
-  - HTTP security headers (X-Content-Type-Options, X-Frame-Options,
-    Referrer-Policy, Content-Security-Policy, Server version hiding)
-  - IPv6 / embedded-IPv4 SSRF blocklist (::127.0.0.1, 64:ff9b::127.0.0.1,
-    2002:7f00:1::, ::ffff:0:127.0.0.1, 2001::1, 100::1, 192.0.0.1)
-  - Strict X-Forwarded-For IP validation in resolve_client_ip
-  - Strict Content-Length / Transfer-Encoding / non-finite JSON rejection
-  - Web UI rules.js authenticated GET polling
-  - Docker compose & .dockerignore security hardening invariants
-"""
 
 import http.client
 import json

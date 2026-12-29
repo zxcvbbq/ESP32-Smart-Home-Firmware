@@ -1,39 +1,3 @@
-/**
- * Unlock Gate (Phase 5G — Task G1) — pure, host-testable unlock policy.
- *
- * Owns the brute-force lockout math and salted PIN hashing primitives. The
- * React layer (AuthContext) persists state and drives UI; everything security
- * relevant lives here so it can be exhaustively unit-tested without a host.
- *
- * ## Lockout formula (documented contract)
- *
- * Let `failures` be the number of consecutive failed PIN verifications after a
- * failure is recorded:
- *
- *     failures <  5 : no lockout (duration = 0)
- *     failures >= 5 : duration = 2^(failures - 5) × 30 s
- *
- * i.e. the 5th consecutive failure locks for 30 s, the 6th for 60 s, the 7th
- * for 120 s, and so on. The exponent is CLAMPED at `LOCKOUT_MAX_EXPONENT`
- * (16 → ≈ 22.7 days) and the resulting `lockedUntilMs` is clamped to
- * `Number.MAX_SAFE_INTEGER`, so extreme failure counts or extreme clock values
- * can never produce Infinity/NaN. A successful verification resets the counter.
- *
- * ## Secret handling (documented contract)
- *
- * `hashPin` computes a VERSIONED, ITERATED (key-stretched) SHA-256 chain:
- * H₀ = sha256("sm-auth-v2:<salt>:<pin>"), then Hᵢ = sha256(Hᵢ₋₁) for
- * `PIN_KDF_ITERATIONS` (1000) rounds total — raising offline GPU cracking cost
- * ~1000× while keeping interactive unlock fast. The digest function is
- * injectable for host tests; the runtime default is expo-crypto
- * `digestStringAsync(..., SHA-256, HEX)`. The PIN credential (`{salt, hash}`,
- * one atomic JSON item) and the brute-force lockout record live ONLY in
- * SecureStore (iOS Keychain / Android Keystore) via `secureStorage.ts` —
- * NEVER in AsyncStorage.
- *
- * Comparison uses a constant-time equality check over the two hex digests so
- * verification timing does not leak a matching-prefix oracle.
- */
 import * as ExpoCrypto from 'expo-crypto';
 
 // ---------------------------------------------------------------------------
@@ -51,20 +15,12 @@ export interface UnlockAttemptState {
 export const LOCKOUT_START_FAILURES = 5;
 /** Base lockout duration: 30 000 ms. */
 export const LOCKOUT_BASE_MS = 30_000;
-/**
- * Exponent clamp for `2^n` growth: 2^16 × 30 s ≈ 22.7 days of lockout. Keeps
- * the math finite for arbitrarily large failure counts.
- */
 export const LOCKOUT_MAX_EXPONENT = 16;
 
 export function createInitialUnlockState(): UnlockAttemptState {
   return { failures: 0, lockedUntilMs: 0 };
 }
 
-/**
- * Lockout duration for `failures` consecutive failures:
- * `failures >= 5 → 2^(clamp(failures - 5, 0, 16)) × 30 000 ms`, else 0.
- */
 export function lockoutDurationForFailures(failures: number): number {
   if (!Number.isFinite(failures) || failures < LOCKOUT_START_FAILURES) return 0;
   const exponent = Math.min(Math.floor(failures) - LOCKOUT_START_FAILURES, LOCKOUT_MAX_EXPONENT);
@@ -91,11 +47,6 @@ function clampLockedUntil(nowMs: number, durationMs: number): number {
   return raw;
 }
 
-/**
- * Records a failed verification (pure): increments the counter and, from the
- * 5th consecutive failure on, locks until `nowMs + duration`. The input state
- * is never mutated.
- */
 export function recordFailure(state: UnlockAttemptState, nowMs: number): UnlockAttemptState {
   const failures = Math.min(Number.MAX_SAFE_INTEGER, Math.floor(state.failures) + 1);
   const duration = lockoutDurationForFailures(failures);
@@ -115,11 +66,6 @@ export function recordSuccess(): UnlockAttemptState {
 /** Versioned domain separator for PIN digests (v2 = iterated/stretching scheme). */
 export const PIN_HASH_INPUT_PREFIX = 'sm-auth-v2';
 
-/**
- * Key-stretching iteration count (Phase G M2). The digest is folded
- * `PIN_KDF_ITERATIONS` times so an offline GPU attacker pays ~1000× the cost
- * per PIN guess while an interactive unlock stays fast (sub-100 ms).
- */
 export const PIN_KDF_ITERATIONS = 1000;
 
 /** Hex SHA-256 digest function. Injectable so host tests avoid the native bridge. */
@@ -147,12 +93,6 @@ export async function generateSaltHex(byteLength = 16): Promise<string> {
   return bytesToHex(bytes);
 }
 
-/**
- * Versioned iterated hash over a SYNCHRONOUS digest (host-test path):
- * H₀ = digest("sm-auth-v2:<salt>:<pin>"), then Hᵢ = digest(Hᵢ₋₁) for
- * `iterations - 1` more rounds. The digest is injectable; `iterations`
- * defaults to PIN_KDF_ITERATIONS.
- */
 export function hashPin(
   pin: string,
   salt: string,
@@ -175,11 +115,6 @@ export async function hashPinAsync(pin: string, salt: string): Promise<string> {
   return acc;
 }
 
-/**
- * Constant-time equality over equal-length hex digests. Iterates the longer
- * input regardless of where a mismatch occurs; length mismatches still walk
- * the full loop so verification timing does not reveal prefix matches.
- */
 export function constantTimeEqual(a: string, b: string): boolean {
   const len = Math.max(a.length, b.length);
   let diff = a.length ^ b.length;
@@ -220,10 +155,6 @@ export const PIN_CREDENTIAL_VERSION = 1;
 const MAX_LOCKOUT_JSON_LENGTH = 256;
 const MAX_CREDENTIAL_JSON_LENGTH = 512;
 
-/**
- * Serializes the lockout state for SecureStore (Phase G H1). The version field
- * lets future formats migrate without misreading old records.
- */
 export function serializeUnlockState(state: UnlockAttemptState): string {
   return JSON.stringify({
     version: UNLOCK_STATE_STORAGE_VERSION,
@@ -232,11 +163,6 @@ export function serializeUnlockState(state: UnlockAttemptState): string {
   });
 }
 
-/**
- * Parses a persisted lockout record. Returns null (caller keeps its current
- * in-memory state — never a fabricated lock, never a fabricated reset) for
- * anything malformed, truncated, tampered, or from an unknown version.
- */
 export function parseUnlockState(raw: string | null | undefined): UnlockAttemptState | null {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > MAX_LOCKOUT_JSON_LENGTH) {
     return null;
@@ -278,11 +204,6 @@ export function serializePinCredential(credential: PinCredential): string {
 const SALT_HEX_PATTERN = /^[0-9a-f]{8,128}$/;
 const HASH_HEX_PATTERN = /^[0-9a-f]{64}$/;
 
-/**
- * Parses the atomic credential envelope. Returns null on anything malformed so
- * a crash-torn or tampered item fails closed (verification refuses; enrolment
- * is offered again) instead of trusting mismatched halves.
- */
 export function parsePinCredential(raw: string | null | undefined): PinCredential | null {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > MAX_CREDENTIAL_JSON_LENGTH) {
     return null;

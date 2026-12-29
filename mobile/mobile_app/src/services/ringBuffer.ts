@@ -1,7 +1,3 @@
-/**
- * Pure immutable bounded ring buffer (newest-first).
- * Used by LogContext to bound in-memory and cached event logs without leaks.
- */
 export function pushBoundedRecord<T>(
   records: readonly T[],
   nextItem: T,
@@ -18,11 +14,6 @@ export function pushBoundedRecord<T>(
   return updated;
 }
 
-/**
- * Merges live records (arrived since mount) ahead of asynchronously hydrated cache records,
- * deduplicating by `getKey` and capping at `maxSize` so AsyncStorage hydration NEVER wipes
- * live MQTT events that arrived before hydration resolved (M-08).
- */
 export function mergeBoundedRecords<T>(
   liveNewestFirst: readonly T[],
   hydratedNewestFirst: readonly T[],

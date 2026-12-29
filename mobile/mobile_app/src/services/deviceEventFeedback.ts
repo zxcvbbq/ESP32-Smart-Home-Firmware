@@ -21,11 +21,6 @@ const EMPTY_FEEDBACK: MappedDeviceFeedback = {
   policyKey: 'always',
 };
 
-/**
- * Pure mapper translating headless domain events from `CommandOrchestrator`
- * into concrete sensory cues and prioritized toast requests.
- * Implements Decision 2A: silent inline pending on CMD_SENT; toast on confirm/blocked/error.
- */
 export function mapDeviceEventToFeedback(
   event: DeviceDomainEvent,
   deps: FeedbackTranslationDeps

@@ -10,11 +10,6 @@ export function formatOpenDuration(elapsedMs: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-/**
- * Pure timer controller that tracks continuous door-open duration and fires
- * `onAlert(thresholdSec)` once per open cycle, supporting live threshold changes
- * (30s / 60s / 120s) without leaking timers.
- */
 export class DoorOpenMonitor {
   private readonly onAlert: (thresholdSec: number) => void;
   private readonly now: () => number;

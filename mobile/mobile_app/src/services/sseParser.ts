@@ -1,17 +1,3 @@
-/**
- * SseFrameParser — pure incremental parser for the server's SSE wire format.
- *
- * Server contract (server/controllers/api_controller.py `GET /api/stream`):
- *   - every log entry  → `data: {json}\n\n` (LF line endings, flush per frame)
- *   - keep-alive       → `: keepalive\n\n` (comment frame, every 15s of silence)
- *
- * Follows the WHATWG `text/event-stream` dispatch rules for the fields the
- * server actually emits (`data`, `event`, comments) and is deliberately a pure
- * text sink: no timers, no I/O. Chunks may split frames at ANY byte boundary
- * and both LF (`\n\n`) and CRLF (`\r\n\r\n`) frame terminators are accepted.
- * A max-buffer cap drops a pathological unterminated frame instead of growing
- * memory without bound.
- */
 
 /** One dispatched SSE event (only frames containing at least one `data:` line). */
 export interface SseEvent {
@@ -26,11 +12,6 @@ export interface SseParserOptions {
   onEvent?: (event: SseEvent) => void;
   /** Called for every `:` comment line (e.g. keep-alive heartbeats). */
   onComment?: (comment: string) => void;
-  /**
-   * Safety cap for the pending (unterminated) buffer in characters. When the
-   * buffer exceeds it, the partial frame is dropped and parsing continues
-   * with the next well-formed frame. Default: 1 MiB of characters.
-   */
   maxBufferLength?: number;
 }
 

@@ -1,6 +1,3 @@
-/**
- * Motion, Watchdog Timings, Sensory Cooldowns & Haptic Patterns
- */
 
 export const motionTokens = {
   // Animation Durations (ms)

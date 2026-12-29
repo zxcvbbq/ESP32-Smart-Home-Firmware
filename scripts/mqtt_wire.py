@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Shared Python-stdlib MQTT 3.1.1 wire framing and CLI validation helpers.
-
-Used by scripts/fake_esp32.py, scripts/golden_runner.py, and scripts/periodic_toggle.py
-so wire packet parsing, payload bounds, and client-id guards stay in one SSOT.
-"""
 
 import argparse
 import json
@@ -127,8 +122,6 @@ def parse_publish(header, body):
 
 
 def send_ping_request(sock, timeout):
-    """Send MQTT PINGREQ (0xC0) without blocking for PINGRESP so incoming PUBLISH packets
-    arriving around the keep-alive boundary are processed cleanly in the main receive loop."""
     send_packet(sock, 0xC0, b"", timeout)
 
 

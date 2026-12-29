@@ -1,11 +1,3 @@
-/**
- * Server Log Mapper — maps `GET /api/logs` dicts (server/services/mqtt_service.py
- * shape: { time, ts?, topic, device, id, action, success, data, raw }) into
- * `StructuredLogEvent` records and merges them with the local ring buffer.
- *
- * Pure module (type-only imports of the client) so it is testable in Vitest
- * without React or network access.
- */
 import { LogCategory, LogLevel, StructuredLogEvent } from '@repo/contracts';
 import { ServerLogEntry } from './serverApiClient';
 
@@ -40,20 +32,11 @@ function resolveDataString(entry: ServerLogEntry, key: string): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-/**
- * Stable dedupe fingerprint shared by live logs and server history entries:
- * device + translationKey + HH:mm:ss time + first param value.
- */
 export function eventDedupeKey(event: StructuredLogEvent): string {
   const firstParam = Object.values(event.params ?? {})[0];
   return [event.category, event.translationKey, event.timeFormatted, firstParam ?? ''].join('|');
 }
 
-/**
- * Maps one server log dict into a `StructuredLogEvent`. Unknown devices /
- * actions (including rule notifications on `smarthome/rules`) fall back to a
- * generic SYSTEM event instead of crashing.
- */
 export function mapServerLogEntry(entry: ServerLogEntry, index = 0): StructuredLogEvent {
   const device = String(entry.device ?? '')
     .trim()
@@ -151,12 +134,6 @@ export function mapServerLogEntry(entry: ServerLogEntry, index = 0): StructuredL
   };
 }
 
-/**
- * Merges fetched server history into the existing (newest-first) local log
- * list: dedupes against live entries via {@link eventDedupeKey}, keeps the
- * newest-first ordering (local live logs first, then server history), and
- * caps the combined in-memory list at {@link SERVER_COMBINED_LOG_CAP}.
- */
 export function mergeServerHistory(
   serverEntries: ServerLogEntry[],
   existingLogs: StructuredLogEvent[],

@@ -24,11 +24,6 @@ const NATIVE_SOUND_ASSETS: Record<SoundCue, number> = {
   gatewayUnlock: require('../../assets/sounds/gatewayUnlock.wav'),
 };
 
-/**
- * Native iOS/Android Sound edge adapter using `expo-audio` and local synthesized
- * `.wav` earcons (~70 KB total, generated deterministically via scripts/generate-earcons.py).
- * Respects iOS Silent Mode and mixes cleanly without interrupting background music.
- */
 export function createSoundAdapter(): SoundPort {
   const players = new Map<SoundCue, AudioPlayer>();
   let modeConfigured = false;

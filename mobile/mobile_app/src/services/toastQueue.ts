@@ -49,11 +49,6 @@ export function shouldEmitToastForPolicy(
   return Boolean(config[policyKey]);
 }
 
-/**
- * Pure priority toast queue with deduplication and bounded pending buffer.
- * Ensures critical security/hardware alerts preempt lower-priority toasts
- * and cannot be silently overwritten by routine device sync bursts.
- */
 export class ToastQueueEngine {
   private readonly maxPending: number;
   private current: ActiveToast | null = null;

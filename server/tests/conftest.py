@@ -1,8 +1,3 @@
-"""Shared pytest configuration for the server test suite.
-
-Ensures the `server/` directory is importable (modules use flat imports such
-as `from config import ...` / `from services.log_store import LogStore`).
-"""
 
 import os
 import sys

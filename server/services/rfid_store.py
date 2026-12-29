@@ -1,18 +1,3 @@
-"""Persistent RFID whitelist store backing the `/api/rfid` REST endpoints.
-
-Cards are stored as `RfidCardView`-compatible dicts:
-    { "uid": "C44E0307", "cardName": "Master Card",
-      "ownerName": "Admin", "isActive": true,
-      "registeredAt": "2026-01-01T00:00:00+00:00" }
-
-Persistence mirrors `RuleEngine._save_rules`: an atomic temp-file write with
-`os.fsync` + `os.replace` under a `threading.Lock`, so a crash never leaves a
-truncated JSON file behind. When the store file does not exist yet, it is
-seeded from a sibling `rfid_cards.example.json` if one is present (the
-container entrypoint performs the same seeding for fresh bind-mounted
-volumes); stores pointed at paths without an example sibling (e.g. tests using
-`tmp_path / "rfid.json"`) start predictably empty.
-"""
 
 import copy
 import json
@@ -113,11 +98,6 @@ class RfidWhitelistStore:
     # ------------------------------------------------------------------
     @staticmethod
     def normalize_uid(raw_uid: Any) -> str:
-        """Strips spaces/colons/hyphens and upper-cases a raw UID string.
-
-        Raises ValueError when the result is not a valid even-length hex UID
-        of at least one full byte pair (e.g. 'c4 4e:03-07' -> 'C44E0307').
-        """
         if not isinstance(raw_uid, str):
             raise ValueError("'uid' is required and must be a string")
         uid = UID_STRIP_PATTERN.sub("", raw_uid).upper()

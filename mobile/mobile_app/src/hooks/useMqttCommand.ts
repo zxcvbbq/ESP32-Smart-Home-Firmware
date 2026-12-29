@@ -5,21 +5,6 @@ import type { CommandExecutionResult } from '../services/commandOrchestrator';
 
 export type { CommandExecutionResult };
 
-/**
- * Thin hook exposing the shared CommandOrchestrator owned by DeviceProvider.
- * All callers (LightControlCard, DoorSecurityCard, QuickActionsModal, voice
- * handlers) share one WatchdogEngine instance that disarms automatically on
- * `smarthome/logs`.
- *
- * Phase 5G: `sendDoorCommand('OPEN')` is gated by AuthContext.requireUnlock()
- * (biometric prompt first, PIN modal fallback). DOOR CLOSE is intentionally
- * UNGATED — the user must always be able to close the door (safety invariant).
- * This choke point covers every current and future caller, including voice.
- *
- * Phase G (L5): for DOOR OPEN, broker/device reachability is checked BEFORE
- * the unlock prompt — an offline tap returns BROKER_DOWN/ESP32_OFFLINE without
- * needlessly interrupting the user with an auth prompt.
- */
 export function useMqttCommand() {
   const {
     lightFsm,

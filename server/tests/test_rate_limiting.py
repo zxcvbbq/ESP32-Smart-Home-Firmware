@@ -1,22 +1,3 @@
-"""Phase 5C — Task C4: per-IP rate limiting (token buckets + SSE cap).
-
-Covers (plans/phase-5-security-hardening.md Task C4, plus Phase C review
-findings M1/M3/N3/L2):
-- Token-bucket semantics: burst up to capacity, then 429; continuous refill
-  (fake clock); Retry-After seconds until the next token.
-- Per-bucket isolation (cmd vs write vs read) and per-IP isolation.
-- SSE concurrent-stream cap per IP with release on disconnect.
-- Memory bounds: idle-TTL pruning + LRU eviction beyond the IP cap.
-- X-Forwarded-For honoured ONLY from loopback peers (whole 127.0.0.0/8 +
-  ::1 via ipaddress), using the RIGHTMOST hop so append-style proxies cannot
-  be spoofed by client-injected left headers (review M3/N3).
-- Pre-auth throttling of every 401-capable path: /api/stream 401 bursts and
-  unknown-path POST/PUT/DELETE 401 bursts must hit 429 (review M1).
-- Config parsing: "<count>/<sec|min|hour>" values, strict positive-int env
-  bounds (RATE_LIMIT_SSE / RATE_LIMIT_MAX_IPS / AUDIT_MAX_ROWS) and
-  production defaults (review L2).
-- Live HTTP: 429 + Retry-After on a burst; SSE cold-join cap over HTTP.
-"""
 
 import http.client
 import importlib
@@ -332,8 +313,6 @@ class TestRateLimitConfigParsing:
 
 
 class TestPositiveIntParsing:
-    """Finding L2: RATE_LIMIT_SSE / RATE_LIMIT_MAX_IPS / AUDIT_MAX_ROWS must
-    fail fast with a clear ValueError naming the env var."""
 
     @pytest.mark.parametrize(
         ("raw", "expected"),
@@ -522,16 +501,11 @@ class TestSseHttpCap:
 
 
 class TestPreAuth401Bursts:
-    """Finding M1: every 401-capable path must consume its rate-limit token
-    BEFORE the auth check, so an anonymous client can never flood audit_events
-    with unthrottled 401 rows (each auth failure writes one audit row)."""
 
     BURST_TOKEN = "burst-secret-token"
 
     @pytest.fixture()
     def hardened_burst_api(self):
-        """Fresh hardened server per test: tiny read/write buckets (2 tokens,
-        negligible refill) so a 3-request anonymous burst trips 429."""
         limiter = RateLimiter(
             buckets={"read": (2, 0.0001), "write": (2, 0.0001), "cmd": (50, 1.0)}
         )

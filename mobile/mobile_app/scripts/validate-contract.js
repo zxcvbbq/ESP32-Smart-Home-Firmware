@@ -1,8 +1,3 @@
-/**
- * MQTT Contract Validator for Mobile App
- * Verifies that docs/contracts/mqtt-contract.json (v2.0.0) satisfies all wire
- * invariants and that mobile_app/src contains zero regressions to deprecated v1 topics.
- */
 const fs = require('fs');
 const path = require('path');
 

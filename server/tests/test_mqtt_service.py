@@ -1,9 +1,3 @@
-"""Unit tests for server/services/mqtt_service.py (MqttService).
-
-No live broker is required: only the in-process message handler
-(`_on_message`) and the disconnected command path are exercised, plus the
-TLS wiring (Phase E1) against a mocked paho client.
-"""
 
 import json
 import ssl
@@ -151,9 +145,6 @@ class TestLifecycle:
 
 
 class TestTlsWiring:
-    """Phase E1: when a CA is configured the client MUST verify the broker
-    (cert_reqs=CERT_REQUIRED) and the insecure flag must be explicit — never
-    left implicitly enabled by a truthy/falsy surprise."""
 
     @pytest.fixture
     def patched_client(self, monkeypatch):

@@ -2,10 +2,6 @@ import { useRef, useCallback } from 'react';
 import { Animated, Platform } from 'react-native';
 import { motionTokens } from '@repo/design-tokens';
 
-/**
- * Shared horizontal shake micro-interaction using `motionTokens.shakeAnimation`
- * (offset 8px, 3 cycles, 400ms total) for blocked taps, rejections, rollbacks, and alerts.
- */
 export function useShakeAnimation() {
   const translateX = useRef(new Animated.Value(0)).current;
 

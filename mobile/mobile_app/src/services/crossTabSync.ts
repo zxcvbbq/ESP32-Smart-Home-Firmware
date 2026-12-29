@@ -65,11 +65,6 @@ function isCrossTabEvent(raw: unknown): raw is CrossTabEvent {
   return false;
 }
 
-/**
- * Lightweight fail-safe BroadcastChannel adapter that mirrors local-only UI recovery actions
- * (Door Jam Reset, Security Alert Acknowledge) across sibling browser tabs immediately,
- * while operating as a clean no-op on Native iOS/Android and Node test runtimes.
- */
 export function createCrossTabSync(
   onRemoteEvent: (event: CrossTabEvent) => void,
   options: CrossTabSyncOptions = {}

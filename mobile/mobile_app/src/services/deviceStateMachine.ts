@@ -297,11 +297,6 @@ function calculateAuditScore(broker: boolean, esp32: boolean, alert: boolean): n
   return 100;
 }
 
-/**
- * Keeps a mutable `stateRef.current` synchronously synchronized with `deviceStateReducer`
- * before React flushes batched `useReducer` renders, preventing fast localhost MQTT replies
- * (< 5ms) from misclassifying `PENDING_*` manual commands as `EXTERNAL_SYNC`.
- */
 export function createSyncDeviceDispatch(
   stateRef: { current: DeviceStateModel },
   reactDispatch: (action: DeviceAction) => void

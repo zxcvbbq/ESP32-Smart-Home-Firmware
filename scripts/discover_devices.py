@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""
-Local Network Device & MQTT Port 1883 Discovery Tool
-
-Discovers active devices on the current local network subnet using ARP and ICMP ping,
-identifies device roles (Gateway, This Machine, Peer), and tests TCP port 1883 (MQTT).
-
-Uses only Python standard library modules.
-"""
 
 import ipaddress
 import re

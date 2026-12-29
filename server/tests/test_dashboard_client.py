@@ -1,23 +1,3 @@
-"""Dashboard client auth flow (server/static/js/app.js) — Phase 5C review H1.
-
-The dashboard is plain browser JS served by the Python server, and the repo
-has no JS runner under server/, so these tests exercise app.js directly with
-`node` inside a stubbed browser sandbox (skipped when node is unavailable):
-
-- Startup asks /api/auth/status BEFORE any authenticated request and prompts
-  once when authRequired and no token is stored (gated reads/stream hold
-  while no token is available).
-- The SSE stream is opened with fetch("/api/stream") carrying
-  Authorization: Bearer <token> headers — never raw EventSource (which
-  cannot send headers and would 401-reconnect forever in hardened mode) —
-  and the token never appears in a URL.
-- A 401 from the stream drops the stale token and prompts once, and NEVER
-  schedules an automatic reconnect loop.
-- Gated reads (refreshInfo -> /api/info, initial /api/logs) send
-  authHeaders() and handle 401 by prompting once and retrying exactly once.
-
-Source-contract tests (no JS runtime needed) pin the structural facts.
-"""
 
 import json
 import re

@@ -14,11 +14,6 @@ export interface EnergyBannerProps {
   percent?: string;
 }
 
-/**
- * EnergyBanner Component
- * Hydrates real 24h lighting duty-cycle / energy telemetry from `GET /api/stats/energy`
- * when connected to the Smart Home server instead of displaying a hardcoded fake figure.
- */
 export const EnergyBanner: React.FC<EnergyBannerProps> = ({ percent }) => {
   const { esp32Online, lightFsm } = useDevice();
   const { isConnected } = useMqtt();

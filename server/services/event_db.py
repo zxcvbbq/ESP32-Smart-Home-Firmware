@@ -1,15 +1,3 @@
-"""Persistent SQLite-backed event history for MQTT telemetry.
-
-`EventDatabase` stores every log entry in a WAL-mode SQLite database so the
-dashboard can page through the *full* history (not just the in-memory
-`LogStore` window) and history survives server restarts.
-
-Concurrency: the ThreadingHTTPServer request threads and the Paho MQTT
-callback thread all funnel through one `check_same_thread=False` connection
-guarded by a `threading.Lock` (every operation is serialized), so concurrent
-`insert_event` / `query_events` calls can never hit
-`sqlite3.OperationalError: database is locked`.
-"""
 
 import json
 import math
@@ -61,12 +49,6 @@ def _coerce_text(value: Any) -> str:
 
 
 def _json_safe(value: Any) -> Any:
-    """Returns a copy of `value` with non-finite floats replaced by None.
-
-    NaN/Infinity are not valid JSON (RFC 8259) and would poison strict
-    consumers (browsers, jq, SQLite json1); null keeps the rest of the
-    payload intact.
-    """
     if isinstance(value, float):
         return value if math.isfinite(value) else None
     if isinstance(value, dict):
@@ -77,12 +59,6 @@ def _json_safe(value: Any) -> Any:
 
 
 def _dump_json(value: Any, fallback: Any) -> str:
-    """Serializes `value` to strict JSON, degrading cleanly instead of
-    writing non-standard NaN/Infinity tokens or unparseable data.
-
-    Non-finite floats are sanitized to null; non-serializable objects fall
-    back to `fallback` (always a JSON-native value such as "" or {}).
-    """
     try:
         return json.dumps(value, allow_nan=False)
     except (TypeError, ValueError):
@@ -102,12 +78,6 @@ def _load_json(text: str, fallback: Any) -> Any:
 
 
 def _validate_positive_float(value: Any, name: str) -> float:
-    """Coerces `value` to a finite positive float; raises ValueError otherwise.
-
-    Rejects bools (bool is an int subclass), non-numbers, NaN/Infinity and
-    non-positive magnitudes so energy math can never divide by zero or emit
-    non-finite JSON.
-    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"Invalid '{name}' parameter: must be a positive finite number")
     as_float = float(value)
@@ -117,15 +87,6 @@ def _validate_positive_float(value: Any, name: str) -> float:
 
 
 def parse_since(value: Any) -> float:
-    """Parses a `since` filter value into Unix epoch seconds.
-
-    Accepts int/float epoch seconds or a numeric string (must be finite and
-    >= 0), or an ISO-8601 datetime string via `datetime.fromisoformat`
-    (a trailing 'Z' is treated as UTC; offset-aware values are honored and
-    naive values are interpreted as local time, consistently).
-
-    Raises ValueError on invalid input.
-    """
     if isinstance(value, bool):
         raise _INVALID_SINCE
     if isinstance(value, (int, float)):
@@ -176,13 +137,6 @@ class EventDatabase:
     # ------------------------------------------------------------------ #
 
     def insert_event(self, entry: Dict) -> Dict:
-        """Normalizes and persists one event; returns the normalized entry.
-
-        The returned dict carries the resolved `ts` (Unix epoch seconds) plus
-        the full MqttService log shape, ready for in-memory history, SSE
-        subscribers and listeners. Oldest rows are pruned whenever the table
-        grows past `max_events`.
-        """
         if not isinstance(entry, dict):
             raise TypeError("entry must be a dict")
 
@@ -253,11 +207,6 @@ class EventDatabase:
         return time.time()
 
     def _prune_locked(self) -> None:
-        """Deletes rows outside the newest `max_events` (by id DESC). Zero drift.
-
-        Caller must hold self._lock. Uses an indexed OFFSET seek instead of
-        COUNT(*) so pruning stays O(log n) per insert.
-        """
         row = self._conn.execute(
             "SELECT id FROM events ORDER BY id DESC LIMIT 1 OFFSET ?",
             (self.max_events,),
@@ -276,21 +225,6 @@ class EventDatabase:
         offset: int = 0,
         since: Optional[float] = None,
     ) -> List[Dict]:
-        """Returns stored events newest first as MqttService-shaped log dicts.
-
-        - `device` filter is ignored when None or "ALL".
-        - `since` (epoch seconds) keeps rows with `ts >= since`.
-        - `limit` None (or <= 0) means no upper limit; `offset` skips the
-          newest rows (`LIMIT -1 OFFSET ?` when only offset is given).
-        - Ordered by `ts DESC, id DESC` so out-of-order timestamps still read
-          chronologically and equal timestamps break ties newest-first.
-
-        Bounds are clamped defensively: sqlite3 raises OverflowError when
-        binding integers outside [-2**63, 2**63 - 1], so oversized limits
-        degrade to "no limit", oversized offsets to the largest bindable
-        value (which still skips past every row), and unusable values to
-        safe defaults.
-        """
         if limit is not None:
             try:
                 limit = int(limit)
@@ -359,18 +293,6 @@ class EventDatabase:
         power_watts: float = 10.0,
         device_id: Optional[int] = None,
     ) -> Dict[str, Any]:
-        """Integrates LIGHT ON/OFF log intervals into duty-cycle / energy stats.
-
-        The light state is reconstructed from the persisted event log: the
-        latest successful ON/OFF transition *before* `window_start` seeds the
-        initial state (so a light switched on yesterday still accumulates
-        energy today), then every in-window transition switches the state at
-        its timestamp. Returns camelCase keys matching the mobile
-        `EnergyStats` interface served by `GET /api/stats/energy`.
-
-        Raises ValueError for non-positive or non-finite `window_hours` /
-        `power_watts` so bad caller input never produces silent zero stats.
-        """
         window_hours_f = _validate_positive_float(window_hours, "window_hours")
         power_watts_f = _validate_positive_float(power_watts, "power_watts")
         if now_ts is not None:

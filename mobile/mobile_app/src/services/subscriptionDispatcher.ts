@@ -1,6 +1,3 @@
-/**
- * Dynamic Subscription Dispatcher (Observer Pattern with Wildcard Support)
- */
 
 export type TopicHandler = (topic: string, payload: string) => void;
 

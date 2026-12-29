@@ -7,11 +7,6 @@ export interface IconProps {
   style?: any;
 }
 
-/**
- * 100% Native Figma Vector Icons (Figma Node-ID 2-199 & 2-115)
- * Bóc tách trực tiếp từ prototype.html (thay thế hoàn toàn @expo/vector-icons)
- * Không phụ thuộc font tệp TTF, giảm 3.5MB bundle, hiển thị pixel-perfect.
- */
 export const AppIcons = {
   // --- 1. DOCK & NAVIGATION ---
   Home: ({ size = 22, color = '#111216', style }: IconProps) => (

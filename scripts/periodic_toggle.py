@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Periodically toggle the relay (LIGHT) and servo (DOOR) via MQTT.
-
-Publishes compact JSON commands to `smarthome/cmd` (contract v2.0.0, §2):
-- LIGHT id 1: ON <-> OFF every interval (default 1 s),
-- DOOR  id 1: OPEN <-> CLOSE every interval (default 1 s).
-
-Commands are QoS 0, retain false. Ctrl+C publishes DISCONNECT and exits.
-Uses only Python's standard library via scripts/mqtt_wire.py.
-"""
 
 import argparse
 from contextlib import ExitStack, suppress

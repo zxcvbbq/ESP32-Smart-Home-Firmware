@@ -1,18 +1,3 @@
-"""Phase E — Task E2: native HTTPS on the Python web server (no new deps).
-
-Covers (plans/phase-5-security-hardening.md Task E2):
-- `Config.WEB_TLS_CERT` / `Config.WEB_TLS_KEY` (empty default = plain HTTP).
-- `validate_web_tls`: one env var without the other fails fast (SystemExit),
-  both set but a file missing/unreadable fails fast, whitespace-only counts
-  as unset, and the real `python main.py` entrypoint honours the guard.
-- `build_web_ssl_context`: real TLS server context, TLSv1.2 minimum.
-- Live integration: a TLS-wrapped ThreadingHTTPServer serves /api/health to
-  an HTTPS client that trusts the fixture CA (200), rejects a client without
-  the CA (CERTIFICATE_VERIFY_FAILED), and rejects plain HTTP on the TLS port.
-
-TLS material is generated with the openssl CLI in a tmp_path fixture
-(skipif openssl is unavailable — mirrors TestPhaseACertGeneration).
-"""
 
 import http.client
 import importlib
@@ -152,8 +137,6 @@ class TestBuildWebSslContext:
 
 class TestEntrypointFailFast:
     def test_main_py_refuses_half_configured_web_tls(self, tmp_path):
-        """One of WEB_TLS_CERT/WEB_TLS_KEY without the other must exit
-        non-zero before binding any port (same pattern as the profile guards)."""
         env = dict(os.environ)
         env["SERVER_SECURITY_PROFILE"] = "legacy"
         env["WEB_TLS_CERT"] = str(tmp_path / "server.crt")
@@ -255,12 +238,6 @@ def tls_material(tmp_path_factory):
 
 @pytest.fixture
 def tls_server(tls_material):
-    """main.py's TLS-enabled ThreadingHTTPServer on an ephemeral port.
-
-    Uses the production server class and its worker-thread handshake design
-    (tls_ssl_context attribute) instead of wrapping the listening socket, so
-    the live tests exercise exactly what `python main.py` runs.
-    """
     cert, key, ca = tls_material
     httpd = main_module.ThreadedHTTPServer(("127.0.0.1", 0), _make_handler_class())
     httpd.tls_ssl_context = build_web_ssl_context(str(cert), str(key))
@@ -305,10 +282,6 @@ class TestLiveTlsServer:
 
 
 class TestHandshakeInWorkerThread:
-    """Phase E review H1: the TLS handshake must run in the worker thread,
-    never inside the accept loop. A TCP client that connects but never sends
-    a ClientHello (port scanner, misconfigured probe, half-open socket) must
-    not stall serve_forever() and starve every other client."""
 
     def test_stalled_clienthello_does_not_block_legitimate_client(self, tls_server):
         port = tls_server["port"]

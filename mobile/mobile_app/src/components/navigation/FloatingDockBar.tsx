@@ -15,11 +15,6 @@ interface FloatingDockBarProps {
   onSelectTab: (tab: TabType) => void;
 }
 
-/**
- * FloatingDockBar Component
- * Fully responsive bottom dock navigation with 100% equal spacing distribution.
- * Constrained with maxWidth for tablet/desktop viewports and fluid 25% flex slots.
- */
 export const FloatingDockBar: React.FC<FloatingDockBarProps> = ({
   currentTab,
   onSelectTab,

@@ -1,12 +1,4 @@
 // @vitest-environment happy-dom
-/**
- * PinEnrollmentForm change mode — Phase G (H2) UI suite.
- *
- * Security invariants:
- *  - 'change' mode requires the CURRENT PIN before the new credential is stored
- *  - wrong current PIN → explicit error, SecureStore credential untouched
- *  - correct current PIN → credential atomically swapped, old PIN stops working
- */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';

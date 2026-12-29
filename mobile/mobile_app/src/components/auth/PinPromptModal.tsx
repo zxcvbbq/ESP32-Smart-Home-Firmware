@@ -1,8 +1,3 @@
-/**
- * PinPromptModal (Phase 5G — Task G2): global PIN verification sheet owned by
- * AuthProvider. Rendered whenever `requireUnlock()` falls back to PIN entry.
- * Shows the live lockout countdown and refuses submissions while locked.
- */
 import React, { useEffect, useState } from 'react';
 import { Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';

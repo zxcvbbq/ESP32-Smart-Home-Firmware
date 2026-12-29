@@ -1,11 +1,4 @@
 // @vitest-environment happy-dom
-/**
- * AuthContext — Phase 5G (Task G2) RED suite.
- *
- * Covers: PIN enrolment persistence (SecureStore ONLY), verification with
- * brute-force lockout, biometric-first requireUnlock with PIN fallback, and
- * the no-PIN free-entry contract.
- */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React, { useEffect } from 'react';
 import { render, waitFor, cleanup, act } from '@testing-library/react';

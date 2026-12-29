@@ -12,11 +12,6 @@ function getWebAudioContextCtor(): BrowserAudioContextCtor | null {
   return win.AudioContext ?? win.webkitAudioContext ?? null;
 }
 
-/**
- * Web Audio API procedural earcon synthesizer (Web & Node/Vitest safe).
- * Metro automatically resolves `soundAdapter.native.ts` (`expo-audio` + `.wav`)
- * on Android and iOS builds.
- */
 export function createSoundAdapter(): SoundPort {
   let ctx: AudioContext | null = null;
 

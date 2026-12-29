@@ -1,16 +1,5 @@
 import type { TranslationKey } from '../constants/translations';
 
-/**
- * Typed connection error codes (SSE transport era).
- *   NETWORK_OFFLINE     — the OS reports no connectivity (highest priority).
- *   INVALID_SERVER_CFG  — malformed server URL / host / scheme in Settings.
- *   SERVER_UNREACHABLE  — TCP/TLS or HTTP failure reaching the server.
- *   CONNECTION_TIMEOUT  — the connect attempt exceeded the timeout budget.
- *   STREAM_INTERRUPTED  — an established SSE stream ended or errored mid-run.
- *   AUTH_REQUIRED       — hardened 401: token missing/invalid/expired.
- *   RATE_LIMITED        — hardened 429: server-side rate limit hit.
- *   PUBLISH_FAILED      — `POST /api/cmd` failed at runtime.
- */
 export type MqttErrorCode =
   | 'NETWORK_OFFLINE'
   | 'INVALID_SERVER_CFG'
@@ -109,10 +98,6 @@ function descriptorFor(code: MqttErrorCode): ErrorDescriptor {
   return ERROR_DESCRIPTORS[code];
 }
 
-/**
- * Pure deterministic classifier turning raw transport/HTTP errors into typed
- * `MqttDiagnosticError` values with bilingual user messages & troubleshoot hints.
- */
 export function classifyMqttError(
   rawError: unknown,
   options: ClassifyMqttErrorOptions = {}
